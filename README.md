@@ -29,3 +29,17 @@ App para que Malí aprenda a coser a mano, con la misma interfaz de vidrio que e
 4. **Taller de moda**: viste un maniquí con prendas y elige color y tela; se guarda el diseño en la galería.
 
 Se abre en `costura/index.html` (en Netlify: `/costura/`).
+
+---
+
+# Atelier de Malí (`moda3d/`)
+
+Juego en 3D (three.js) para aprender a coser, con la misma estética de vidrio y colores pastel. Todo el arte está hecho con figuras 3D propias.
+
+1. **Elegir**: en el vestidor, Malí escoge una prenda (camiseta, blusa de volantes, top, sudadera, falda, falda de vuelo, pantalón, short, vestidos, tenis, botas o bailarinas), el color y el estampado, y se la prueba a su muñeca 3D. La muñeca se puede personalizar: tono de piel, color y estilo de pelo, color de ojos.
+2. **Trazar**: en la mesa de corte, los moldes de papel están sobre la tela; con el dedo traza con tiza cada pieza.
+3. **Cortar**: pasa la tijera por la línea de tiza y las piezas se levantan de la tela.
+4. **Coser**: en la máquina de coser, mantiene presionado el pedal y la prenda avanza bajo la aguja, costura por costura.
+5. **¡Lista!**: la muñeca se pone la prenda terminada; se puede tomar una foto y guardarla en el armario.
+
+También tiene **Puntadas 3D** (puntada recta, pespunte, punto de cruz y pegar un botón en un bastidor que se puede girar para ver el revés) y **Mi armario** con la ropa hecha y las fotos.

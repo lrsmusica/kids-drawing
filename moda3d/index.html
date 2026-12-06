@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atelier de Malí</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<style>
+/* Layout: a full-screen 3D stage (dressing room, cutting table, sewing machine, embroidery hoop) with glass panels floating over it. */
+:root {
+  --ink: #2a2340;
+  --paper: #fffaf3;
+  --glass: rgba(255,255,255,.16);
+  --glass-strong: rgba(56,40,96,.62);
+  --edge: rgba(255,255,255,.42);
+  --white: #ffffff;
+  --muted: rgba(255,255,255,.78);
+  --lilac: #a98bf0;
+  --rose: #ff6fae;
+  --mint: #7fe3b4;
+  --butter: #ffd85e;
+  --deep: #2b2050;
+  --font-display: "Fredoka", "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-body: "Nunito", ui-rounded, system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--deep); color: var(--white); font-family: var(--font-body); font-size: 16px; overflow: hidden; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--butter); outline-offset: 2px; }
+#ui { position: fixed; inset: 0; pointer-events: none; padding: max(12px, env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+#ui > *, #ui .pe { pointer-events: auto; }
+.glass { background: var(--glass); border: 1px solid var(--edge); border-radius: 26px; -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); box-shadow: 0 14px 40px rgba(20,10,50,.35); }
+
+/* top bar */
+.bar { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); left: max(14px, env(safe-area-inset-left, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: flex; align-items: center; gap: 12px; pointer-events: none; }
+.bar > * { pointer-events: auto; }
+.round { width: 56px; height: 56px; border-radius: 50%; border: 3px solid #fff; background: linear-gradient(180deg, #b99bff, #8a63ea); display: grid; place-items: center; box-shadow: 0 6px 0 #6a45c8, 0 10px 20px rgba(20,10,50,.35); flex: none; }
+.round svg { width: 28px; height: 28px; }
+.round:active { transform: translateY(3px); box-shadow: 0 3px 0 #6a45c8; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 24px; text-shadow: 0 2px 0 rgba(60,30,120,.5); white-space: nowrap; }
+.steps { display: flex; gap: 6px; margin: 0 auto; padding: 6px; list-style: none; border-radius: 999px; background: rgba(40,24,80,.45); border: 1px solid var(--edge); }
+.steps li { padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.steps li b { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.2); font-size: 12px; }
+.steps li.now { background: #fff; color: var(--ink); }
+.steps li.now b { background: var(--rose); color: #fff; }
+.steps li.done b { background: var(--mint); color: #0c2a1a; }
+.pill { margin-left: auto; padding: 0 18px; height: 48px; display: flex; align-items: center; gap: 8px; border-radius: 999px; background: linear-gradient(180deg, #b99bff, #8a63ea); border: 3px solid #fff; font-family: var(--font-display); font-weight: 700; font-size: 22px; box-shadow: 0 5px 0 #6a45c8; white-space: nowrap; }
+.pill i { color: var(--butter); font-style: normal; }
+
+/* menu */
+.menu { position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(980px, calc(100% - 28px)); display: grid; gap: 14px; justify-items: center; text-align: center; }
+.menu h1 { font-family: var(--font-display); font-size: clamp(34px, 6vw, 64px); margin: 0; line-height: 1; text-shadow: 0 4px 0 rgba(60,30,120,.55), 0 10px 30px rgba(20,10,50,.5); }
+.menu p { margin: 0; font-size: 18px; font-weight: 700; text-shadow: 0 2px 8px rgba(20,10,50,.6); }
+.menu-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; width: 100%; }
+.mcard { border: 4px solid #fff; border-radius: 28px; padding: 16px 12px 14px; display: grid; gap: 6px; justify-items: center; color: var(--ink); box-shadow: 0 8px 0 rgba(60,30,120,.35), 0 18px 30px rgba(20,10,50,.35); min-width: 0; }
+.mcard:active { transform: translateY(4px); box-shadow: 0 4px 0 rgba(60,30,120,.35); }
+.mcard .mic { width: 74px; height: 74px; border-radius: 22px; background: rgba(255,255,255,.75); display: grid; place-items: center; }
+.mcard .mic svg { width: 46px; height: 46px; }
+.mcard b { font-family: var(--font-display); font-size: 21px; font-weight: 700; }
+.mcard small { font-weight: 700; font-size: 13px; opacity: .8; }
+.mcard.c1 { background: linear-gradient(180deg, #ffd1e8, #ff9fcd); }
+.mcard.c2 { background: linear-gradient(180deg, #d8f7e6, #92e2bb); }
+.mcard.c3 { background: linear-gradient(180deg, #fff1bf, #ffd85e); }
+.mcard.c4 { background: linear-gradient(180deg, #d9ccff, #ab95f5); }
+
+/* side panels */
+.panel-left, .panel-right { position: absolute; top: 88px; bottom: 140px; width: min(330px, 34vw); padding: 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+.panel-left { left: max(14px, env(safe-area-inset-left, 0px)); }
+.panel-right { right: max(14px, env(safe-area-inset-right, 0px)); width: min(290px, 30vw); overflow-y: auto; }
+.lbl { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.say { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.25; margin: 0; }
+.tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.tab { border: 3px solid rgba(255,255,255,.6); border-radius: 18px; background: rgba(255,255,255,.14); min-height: 60px; display: grid; place-items: center; gap: 0; padding: 4px 2px; font-size: 11px; font-weight: 800; }
+.tab svg { width: 28px; height: 28px; }
+.tab[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: var(--rose); box-shadow: 0 0 0 3px rgba(255,111,174,.45); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow-y: auto; padding: 2px; flex: 1; align-content: start; }
+.item { position: relative; border: 3px solid rgba(255,255,255,.55); border-radius: 18px; background: rgba(160,120,240,.35); padding: 4px; display: grid; gap: 2px; justify-items: center; font-size: 12px; font-weight: 800; min-width: 0; }
+.item canvas { width: 100%; aspect-ratio: 1; display: block; }
+.item[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: var(--rose); }
+.item .tag { position: absolute; top: 4px; right: 4px; background: var(--mint); color: #0c2a1a; border-radius: 999px; font-size: 10px; padding: 1px 6px; }
+.swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.sw { aspect-ratio: 1; border-radius: 14px; border: 3px solid rgba(255,255,255,.85); box-shadow: inset 0 -5px 0 rgba(0,0,0,.15); padding: 0; min-width: 0; }
+.sw[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 4px var(--rose), inset 0 -5px 0 rgba(0,0,0,.15); transform: scale(1.06); }
+.prints { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pr { border: 3px solid rgba(255,255,255,.55); border-radius: 16px; background: rgba(255,255,255,.12); padding: 4px; display: grid; gap: 2px; justify-items: center; font-size: 11px; font-weight: 800; min-width: 0; }
+.pr canvas { width: 100%; aspect-ratio: 1.4; border-radius: 10px; display: block; }
+.pr[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: var(--rose); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 3px solid rgba(255,255,255,.55); border-radius: 999px; background: rgba(255,255,255,.12); min-height: 44px; padding: 0 16px; font-weight: 800; }
+.chip[aria-pressed="true"] { background: #fff; color: var(--ink); border-color: var(--rose); }
+
+.cta { position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(24px, env(safe-area-inset-bottom, 0px)); min-height: 72px; padding: 0 30px; border-radius: 999px; border: 4px solid #fff; background: linear-gradient(180deg, #ff9fd0, #ff5fa8); font-family: var(--font-display); font-weight: 700; font-size: 24px; box-shadow: 0 7px 0 #d13d84, 0 16px 30px rgba(20,10,50,.35); display: flex; align-items: center; gap: 10px; }
+.cta:active { transform: translateY(4px); box-shadow: 0 3px 0 #d13d84; }
+.cta:disabled { filter: grayscale(.6); opacity: .6; }
+.btn { border: 3px solid #fff; border-radius: 999px; min-height: 50px; padding: 0 20px; background: rgba(255,255,255,.18); font-family: var(--font-display); font-weight: 600; font-size: 18px; }
+.btn.primary { background: #fff; color: var(--ink); }
+.btn:active { transform: translateY(2px); }
+.row { display: flex; gap: 10px; flex-wrap: wrap; }
+.pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.pieces li { display: grid; grid-template-columns: 54px 1fr auto; gap: 10px; align-items: center; padding: 6px 10px 6px 6px; border-radius: 16px; background: rgba(255,255,255,.12); border: 2px solid transparent; font-weight: 800; }
+.pieces li.now { background: rgba(255,255,255,.95); color: var(--ink); border-color: var(--rose); }
+.pieces canvas { width: 54px; height: 54px; border-radius: 12px; background: #f6e7cf; }
+.pieces small { display: block; font-weight: 600; opacity: .75; }
+.pieces .st { font-size: 20px; }
+
+/* pedal */
+.pedal { position: absolute; right: max(22px, env(safe-area-inset-right, 0px)); bottom: max(22px, env(safe-area-inset-bottom, 0px)); width: 190px; height: 170px; border: 0; background: transparent; padding: 0; touch-action: none; }
+.pedal svg { width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgba(20,10,50,.45)); transition: transform .08s; }
+.pedal.down svg { transform: translateY(8px) scale(.97); }
+.pedal span { position: absolute; left: 0; right: 0; bottom: -4px; text-align: center; font-weight: 800; font-size: 14px; text-shadow: 0 2px 6px rgba(20,10,50,.8); }
+
+.done { position: absolute; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(26px, env(safe-area-inset-bottom, 0px)); padding: 18px 24px; text-align: center; display: grid; gap: 10px; width: min(440px, calc(100% - 28px)); }
+#p-work { bottom: auto; max-height: calc(100% - 240px); }
+.done h2 { margin: 0; font-family: var(--font-display); font-size: 34px; }
+.done p { margin: 0; font-size: 17px; font-weight: 700; }
+.done .row { justify-content: center; }
+
+.lbl3d { position: absolute; transform: translate(-50%, -100%); padding: 6px 14px; border-radius: 999px; background: #fff; color: var(--ink); font-weight: 800; font-size: 16px; border: 3px solid var(--mint); pointer-events: none !important; white-space: nowrap; box-shadow: 0 6px 16px rgba(20,10,50,.35); }
+.lbl3d.down { border-color: #ffa14a; }
+
+.sheet { position: absolute; top: 88px; left: 50%; transform: translateX(-50%); width: min(900px, calc(100% - 28px)); bottom: 150px; padding: 18px; overflow-y: auto; display: grid; gap: 12px; align-content: start; }
+.sheet h2, .sheet h3 { margin: 0; font-family: var(--font-display); }
+.sheet .grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); flex: none; overflow: visible; }
+.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.photos figure { margin: 0; background: rgba(255,255,255,.12); border-radius: 16px; padding: 6px; display: grid; gap: 6px; }
+.photos img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; display: block; }
+.empty { color: var(--muted); font-weight: 700; }
+details.real { background: rgba(40,24,80,.4); border-radius: 16px; padding: 10px 14px; }
+details.real summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 17px; }
+details.real ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 15px; }
+.check { display: flex; gap: 8px; align-items: center; font-weight: 700; }
+.check input { width: 22px; height: 22px; accent-color: var(--rose); }
+
+/* overlays */
+.overlay { position: fixed; inset: 0; z-index: 60; background: rgba(20,10,50,.6); display: grid; place-items: center; padding: 20px; pointer-events: auto; }
+.overlay img { max-width: min(94vw, 1100px); max-height: 86vh; border-radius: 16px; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 70; }
+.toast { position: absolute; left: 50%; top: 92px; transform: translateX(-50%); background: #fff; color: var(--ink); padding: 10px 20px; border-radius: 999px; font-weight: 800; box-shadow: 0 8px 20px rgba(20,10,50,.35); }
+
+/* Malí, the guide */
+.tutor { position: absolute; z-index: 55; left: max(14px, env(safe-area-inset-left, 0px)); bottom: max(6px, env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; gap: 8px; pointer-events: none !important; max-width: min(560px, calc(100% - 240px)); }
+.tutor > * { pointer-events: auto; }
+.tutor-face { width: 96px; height: 112px; border: 0; background: transparent; padding: 0; flex: none; filter: drop-shadow(0 8px 16px rgba(10,8,30,.45)); order: -1; }
+.tutor-face svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tutor-bubble { position: relative; margin-bottom: 38px; max-width: 380px; padding: 10px 14px; border-radius: 22px 22px 22px 6px; background: #fffaf3; color: #2a2340; box-shadow: 0 10px 30px rgba(10,8,30,.4); font-size: 16px; line-height: 1.35; }
+.tutor-bubble.pop { animation: tb-pop .28s cubic-bezier(.2,1.4,.5,1); }
+@keyframes tb-pop { from { transform: scale(.85) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+.tb-name { font-family: var(--font-display); font-weight: 700; color: #c2306e; font-size: 14px; }
+.tutor-bubble p { margin: 2px 0 8px; }
+.tb-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tb-btn { border: 0; background: #f4e8ef; color: #2a2340; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 13px; }
+.tb-row label { font-size: 13px; font-weight: 700; display: flex; gap: 6px; align-items: center; color: #5a4d70; }
+.mali .m-eyes { transform-box: fill-box; transform-origin: center; animation: m-blink 5s infinite; }
+.mali .m-head { animation: m-bob 3.4s ease-in-out infinite; }
+.mali .m-mouth { transform-box: fill-box; transform-origin: center top; }
+.tutor-face.talking .m-mouth { animation: m-talk .19s ease-in-out infinite alternate; }
+@keyframes m-blink { 0%, 92%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.08); } 96% { transform: scaleY(1); } }
+@keyframes m-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-1.5deg); } }
+@keyframes m-talk { from { transform: scaleY(.45); } to { transform: scaleY(1.08); } }
+
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .brand { font-size: 18px; }
+  .steps li span { display: none; }
+  .steps li { padding: 6px 8px; }
+  .menu-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu h1 { font-size: 40px; }
+  .panel-left, .panel-right { top: auto; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); width: auto; padding: 10px; gap: 6px; }
+  .panel-left { bottom: 104px; height: 30vh; }
+  #p-fab, #p-doll { bottom: calc(104px + 30vh + 8px); max-height: none; overflow: visible; }
+  #p-fab .swatches, #p-fab .prints, #p-doll .swatches { display: flex; overflow-x: auto; gap: 8px; padding: 4px 2px; }
+  #p-fab .sw, #p-doll .sw { flex: 0 0 40px; height: 40px; }
+  #p-fab .pr { flex: 0 0 72px; }
+  #p-doll { bottom: 104px; }
+  #p-work { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); max-height: 30vh; overflow-y: auto; }
+  #p-work .say { font-size: 17px; }
+  #b-next { bottom: calc(30vh + 26px); }
+  #p-stitch { bottom: 104px; height: auto; max-height: 40vh; overflow-y: auto; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tabs .tab { min-height: 50px; }
+  .cta { min-height: 58px; font-size: 18px; padding: 0 18px; bottom: max(22px, env(safe-area-inset-bottom, 0px)); }
+  .tutor { top: 82px; bottom: auto; max-width: calc(100% - 28px); align-items: flex-start; }
+  .tutor-face { width: 62px; height: 74px; }
+  .tutor-bubble { font-size: 14px; margin: 6px 0 0; border-radius: 6px 22px 22px 22px; max-width: calc(100vw - 110px); }
+  .pedal { width: 140px; height: 126px; }
+  .sheet { bottom: 110px; }
+  .done { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="Escena 3D del taller de moda"></canvas>
+<div id="ui">
+  <header class="bar">
+    <button class="round" type="button" id="b-home" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <div class="brand" id="title">Atelier de Malí</div>
+    <ol class="steps" id="steps" hidden>
+      <li><b>1</b><span>Elegir</span></li><li><b>2</b><span>Trazar</span></li><li><b>3</b><span>Cortar</span></li><li><b>4</b><span>Coser</span></li><li><b>5</b><span>¡Lista!</span></li>
+    </ol>
+    <div class="pill" id="stars"><i>★</i> 0</div>
+  </header>
+
+  <section class="menu" id="v-menu">
+    <h1>Atelier de Malí</h1>
+    <p>Elige la ropa, pruébatela… ¡y cósela tú misma en el taller!</p>
+    <div class="menu-cards">
+      <button class="mcard c1" type="button" data-go="vestidor"><span class="mic"><svg viewBox="0 0 48 48" fill="none" stroke="#c2306e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M18 6c0 4 2.7 6 6 6s6-2 6-6"/><path d="M18 6l-10 6 4 9 4-2v23h16V19l4 2 4-9-10-6"/><path d="M20 28h8" stroke-dasharray="2 3"/></svg></span><b>Diseña y cose</b><small>Elige, traza, corta y cose</small></button>
+      <button class="mcard c2" type="button" data-go="puntadas"><span class="mic"><svg viewBox="0 0 48 48" fill="none" stroke="#11a37f" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="17"/><path d="M12 26h5M21 26h5M30 26h5"/><path d="M34 8L22 30"/><circle cx="34.5" cy="7" r="2"/></svg></span><b>Puntadas 3D</b><small>Sube y baja la aguja</small></button>
+      <button class="mcard c3" type="button" data-go="muneca"><span class="mic"><svg viewBox="0 0 48 48" fill="none" stroke="#b5760b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="16" r="9"/><path d="M15 16c0-8 18-8 18 0"/><path d="M12 44c0-9 5-14 12-14s12 5 12 14"/></svg></span><b>Mi muñeca</b><small>Piel, pelo y ojos</small></button>
+      <button class="mcard c4" type="button" data-go="armario"><span class="mic"><svg viewBox="0 0 48 48" fill="none" stroke="#6a45c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 10a4 4 0 1 1 4 4c-2 0-4 1-4 3"/><path d="M24 17L6 30h36z"/><path d="M8 38h32"/></svg></span><b>Mi armario</b><small>Mi ropa y mis fotos</small></button>
+    </div>
+  </section>
+
+  <aside class="glass panel-left" id="p-cat" hidden>
+    <div class="tabs" id="cat-tabs"></div>
+    <div class="grid" id="cat-grid"></div>
+  </aside>
+  <aside class="glass panel-right" id="p-fab" hidden>
+    <div class="lbl">Color de la tela</div>
+    <div class="swatches" id="sw"></div>
+    <div class="lbl">Estampado</div>
+    <div class="prints" id="pr"></div>
+  </aside>
+  <button class="cta" type="button" id="b-action" hidden>Quítatela y vamos al taller ✂</button>
+
+  <aside class="glass panel-right" id="p-doll" hidden>
+    <div class="lbl">Color de piel</div><div class="swatches" id="d-skin"></div>
+    <div class="lbl">Color de pelo</div><div class="swatches" id="d-hair"></div>
+    <div class="lbl">Peinado</div><div class="chips" id="d-style"></div>
+    <div class="lbl">Color de ojos</div><div class="swatches" id="d-eyes"></div>
+  </aside>
+
+  <aside class="glass panel-right" id="p-work" hidden>
+    <div class="lbl" id="w-phase">Trazar</div>
+    <p class="say" id="w-say"></p>
+    <ul class="pieces" id="w-pieces"></ul>
+    <div class="row"><button class="btn" type="button" id="b-help">Ayúdame</button></div>
+  </aside>
+  <button class="cta" type="button" id="b-next" hidden>Ir a la máquina de coser →</button>
+
+  <button class="pedal" type="button" id="pedal" aria-label="Pedal de la máquina: mantén presionado para coser" hidden>
+    <svg viewBox="0 0 190 150"><ellipse cx="95" cy="136" rx="80" ry="10" fill="rgba(20,10,50,.35)"/><rect x="18" y="104" width="154" height="24" rx="12" fill="#9aa3c4" stroke="#fff" stroke-width="4"/><path d="M30 104 L160 52 Q172 48 172 62 L168 74 L40 112 Z" fill="#ff7fbf" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M70 92 L150 60" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><path d="M110 76 a12 12 0 1 1 24 -10 a12 12 0 1 1 -24 10z" fill="#ffd6eb"/><circle cx="36" cy="116" r="6" fill="#fff"/></svg>
+    <span>Mantén presionado</span>
+  </button>
+
+  <div class="glass done" id="p-done" hidden>
+    <h2>¡Lo cosiste tú!</h2>
+    <p id="d-text"></p>
+    <div class="row"><button class="btn primary" type="button" id="b-photo">Tomar foto</button><button class="btn" type="button" id="b-again">Coser otra prenda</button></div>
+  </div>
+
+  <aside class="glass panel-left" id="p-stitch" hidden>
+    <div class="lbl">Elige una puntada</div>
+    <div class="chips" id="st-list"></div>
+    <div class="lbl" id="st-count"></div>
+    <p class="say" id="st-say"></p>
+    <div class="row"><button class="btn" type="button" id="st-flip">Ver el revés</button><button class="btn" type="button" id="st-demo">Muéstrame</button><button class="btn" type="button" id="st-reset">De nuevo</button></div>
+    <details class="real" id="st-real-box"><summary>Cómo coserla de verdad</summary><ol id="st-real"></ol></details>
+  </aside>
+  <div class="lbl3d" id="lbl3d" hidden></div>
+
+  <section class="glass sheet" id="v-armario" hidden>
+    <h2>Mi armario</h2>
+    <p class="empty" id="arm-help">Toca una prenda para ponérsela o quitársela a tu muñeca.</p>
+    <div class="grid" id="arm-made"></div>
+    <h3>Mis fotos</h3>
+    <div class="photos" id="arm-photos"></div>
+  </section>
+
+  <div class="tutor" id="tutor">
+    <button class="tutor-face" type="button" id="tutor-face" aria-label="Malí, la costurera. Tócala para escucharla.">
+<svg class="mali" viewBox="0 0 200 232" aria-hidden="true">
+  <g stroke="#2d2a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M40 100 Q36 30 100 26 Q164 30 160 100 Q169 150 159 186 Q151 206 137 196 Q129 213 116 199 L84 199 Q71 213 63 196 Q49 206 41 186 Q31 150 40 100Z" fill="#3a2418"/>
+    <path d="M30 232 Q32 192 68 182 L132 182 Q168 192 170 232Z" fill="#e5383f"/>
+    <path d="M60 196v32M74 188v40M88 186v42M112 186v42M126 188v40M140 196v32" stroke="#c42830" stroke-width="2"/>
+    <rect x="86" y="158" width="28" height="30" fill="#eec2a0"/>
+    <path d="M70 184 Q100 204 130 184" fill="none" stroke="#f3cf48" stroke-width="10"/>
+    <path d="M70 184 Q100 204 130 184" fill="none" stroke="#2d2a3e" stroke-width="1.5" stroke-dasharray="1 7"/>
+    <path d="M74 188 L68 230" fill="none" stroke="#f3cf48" stroke-width="10"/>
+    <path d="M126 188 L132 226" fill="none" stroke="#f3cf48" stroke-width="10"/>
+  </g>
+  <g class="m-head" stroke="#2d2a3e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="52" cy="112" rx="8" ry="11" fill="#eec2a0"/>
+    <ellipse cx="148" cy="112" rx="8" ry="11" fill="#eec2a0"/>
+    <ellipse cx="100" cy="106" rx="50" ry="56" fill="#f1c8a6"/>
+    <path d="M49 104 Q50 50 100 46 Q152 50 152 98 Q140 72 114 66 Q90 62 70 78 Q57 89 49 104Z" fill="#3a2418"/>
+    <path d="M50 100 Q42 142 53 178 Q61 150 58 118Z" fill="#3a2418"/>
+    <path d="M150 96 Q160 140 148 178 Q140 150 143 116Z" fill="#3a2418"/>
+    <path d="M46 132 Q40 146 48 160 M58 66 Q74 56 92 58 M150 132 Q158 148 150 162 M110 56 Q128 58 140 70" fill="none" stroke="#6b4428" stroke-width="2.5"/>
+    <path d="M68 90 Q80 83 93 89" fill="none" stroke="#3a2418" stroke-width="4.5"/>
+    <path d="M107 89 Q120 83 132 90" fill="none" stroke="#3a2418" stroke-width="4.5"/>
+    <g class="m-eyes" stroke-width="2.2">
+      <ellipse cx="81" cy="104" rx="11.5" ry="8.5" fill="#ffffff"/>
+      <circle cx="82" cy="104" r="6.5" fill="#4a2a17" stroke="none"/>
+      <circle cx="82.5" cy="104.5" r="3.3" fill="#1e120b" stroke="none"/>
+      <circle cx="85" cy="101.5" r="2" fill="#ffffff" stroke="none"/>
+      <ellipse cx="119" cy="104" rx="11.5" ry="8.5" fill="#ffffff"/>
+      <circle cx="118" cy="104" r="6.5" fill="#4a2a17" stroke="none"/>
+      <circle cx="117.5" cy="104.5" r="3.3" fill="#1e120b" stroke="none"/>
+      <circle cx="121" cy="101.5" r="2" fill="#ffffff" stroke="none"/>
+    </g>
+    <path d="M99 109 Q96 121 100 124 Q104 125 107 121" fill="none" stroke="#c98e6c" stroke-width="2.5"/>
+    <circle cx="68" cy="126" r="8" fill="#f29b9b" stroke="none" opacity=".45"/>
+    <circle cx="132" cy="126" r="8" fill="#f29b9b" stroke="none" opacity=".45"/>
+    <g class="m-mouth">
+      <path d="M77 133 Q100 158 123 133 Q100 140 77 133Z" fill="#b54150"/>
+      <path d="M81 135 Q100 141 119 135 L117.5 141 Q100 146 82.5 141Z" fill="#ffffff" stroke-width="1.5"/>
+    </g>
+  </g>
+</svg>
+    </button>
+    <div class="tutor-bubble" id="tutor-bubble" role="status" aria-live="polite">
+      <div class="tb-name">Malí, la costurera</div>
+      <p id="tutor-text"></p>
+      <div class="tb-row"><button class="tb-btn" type="button" id="tutor-say">Escuchar</button><button class="tb-btn" type="button" id="tutor-hide">Ocultar</button><label><input type="checkbox" id="autovoz">Hablar siempre</label></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+<div class="overlay" id="viewer" hidden><img id="viewer-img" alt="Foto guardada"></div>
+<canvas id="confetti" hidden></canvas>
+<script type="module">
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+/* ============================================================
+   Basics
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const KID = "Malí";
+const reduceMotion = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+};
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+let stars = store.get("moda3d.estrellas", {});
+
+/* ============================================================
+   Colors and prints (2D canvas, used for icons and 3D textures)
+   ============================================================ */
+const COLORS = ["#ffffff", "#2d2a3e", "#e5383f", "#f27b54", "#f7a21b", "#8a5a3b", "#f7e04b", "#c8f06a", "#ff7a8a", "#ff4fa3", "#ff9fd0", "#ffc9ec", "#6fe3ef", "#8b5cf6", "#a99bff", "#9fd0ff", "#1fc8e0", "#2b8cf0", "#5cc93b", "#11a37f"];
+const PRINTS = [["liso", "Lisa"], ["puntos", "Puntos"], ["rayas", "Rayas"], ["cuadros", "Cuadros"], ["estrellas", "Estrellas"], ["corazones", "Corazones"], ["flores", "Flores"], ["leopardo", "Leopardo"], ["mezclilla", "Mezclilla"], ["arcoiris", "Arcoíris"]];
+function hexRGB(hex) { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function lum(hex) { const [r, g, b] = hexRGB(hex); return (.299 * r + .587 * g + .114 * b) / 255; }
+function shade(hex, t) { const T = t < 0 ? 0 : 255, q = Math.abs(t); const c = hexRGB(hex).map(v => Math.round(v + (T - v) * q)); return `rgb(${c[0]},${c[1]},${c[2]})`; }
+const detail = (hex, t = .42) => lum(hex) > .62 ? shade(hex, -t) : shade(hex, t);
+function rng(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+function starPath(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); }
+function heartPath(c, x, y, s) { c.beginPath(); c.moveTo(x, y + s * .9); c.bezierCurveTo(x - s * 1.4, y, x - s * .9, y - s * 1.1, x, y - s * .4); c.bezierCurveTo(x + s * .9, y - s * 1.1, x + s * 1.4, y, x, y + s * .9); }
+/* draws a print into a rectangle; motifs repeat every 32/64 px * u so a 256px tile wraps cleanly */
+function drawPrint(c, kind, color, x, y, w, h, u = 1) {
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.fillStyle = color; c.fillRect(x, y, w, h);
+  const d = detail(color); c.fillStyle = d; c.strokeStyle = d;
+  const step = (s, fn) => { const S = s * u; for (let yy = y - S, r = 0; yy < y + h + S; yy += S, r++) for (let xx = x - S; xx < x + w + S; xx += S) fn(xx, yy, r, S); };
+  if (kind === "puntos") step(32, (xx, yy, r, S) => { c.beginPath(); c.arc(xx + (r % 2 ? S / 2 : 0), yy, 6 * u, 0, 7); c.fill(); });
+  else if (kind === "rayas") { c.lineWidth = 12 * u; for (let xx = x; xx < x + w + 32 * u; xx += 32 * u) { c.beginPath(); c.moveTo(xx, y); c.lineTo(xx, y + h); c.stroke(); } }
+  else if (kind === "cuadros") { c.globalAlpha = .45; for (let xx = x; xx < x + w; xx += 64 * u) c.fillRect(xx, y, 28 * u, h); for (let yy = y; yy < y + h; yy += 64 * u) c.fillRect(x, yy, w, 28 * u); c.globalAlpha = 1; }
+  else if (kind === "estrellas") step(64, (xx, yy, r, S) => { starPath(c, xx + (r % 2 ? S / 2 : 0) + S / 4, yy + S / 2, 12 * u); c.fill(); });
+  else if (kind === "corazones") step(64, (xx, yy, r, S) => { heartPath(c, xx + (r % 2 ? S / 2 : 0) + S / 4, yy + S / 2, 10 * u); c.fill(); });
+  else if (kind === "flores") step(64, (xx, yy, r, S) => { const cx = xx + (r % 2 ? S / 2 : 0) + S / 4, cy = yy + S / 2; c.fillStyle = d; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; c.beginPath(); c.arc(cx + Math.cos(a) * 8 * u, cy + Math.sin(a) * 8 * u, 6.5 * u, 0, 7); c.fill(); } c.fillStyle = "#ffd85e"; c.beginPath(); c.arc(cx, cy, 5 * u, 0, 7); c.fill(); });
+  else if (kind === "leopardo") {
+    const R = rng(9), spots = []; for (let i = 0; i < 14; i++) spots.push([R() * 256, R() * 256, 9 + R() * 7, R() * 3]);
+    const dk = shade(color, -.62), md = shade(color, -.22);
+    for (let ox = x - 256 * u; ox < x + w; ox += 256 * u) for (let oy = y - 256 * u; oy < y + h; oy += 256 * u) spots.forEach(([sx, sy, r, a]) => {
+      const cx = ox + sx * u, cy = oy + sy * u; c.fillStyle = md; c.beginPath(); c.ellipse(cx, cy, r * u, r * .75 * u, a, 0, 7); c.fill();
+      c.strokeStyle = dk; c.lineWidth = 4.5 * u; c.lineCap = "round";
+      for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(cx, cy, r * 1.05 * u, a + k * 1.6, a + k * 1.6 + 1.0); c.stroke(); }
+    });
+  } else if (kind === "mezclilla") {
+    c.fillStyle = shade(color, -.08); c.fillRect(x, y, w, h);
+    c.lineWidth = 1.6 * u; c.globalAlpha = .35;
+    for (let k = -h; k < w + h; k += 8 * u) { c.strokeStyle = k % (16 * u) ? "#ffffff" : shade(color, -.4); c.beginPath(); c.moveTo(x + k, y + h); c.lineTo(x + k + h, y); c.stroke(); }
+    c.globalAlpha = 1;
+  } else if (kind === "arcoiris") {
+    const rb = ["#ff5a6e", "#ff9f43", "#ffd85e", "#7fe07a", "#5ac8fa", "#8b7bff", "#d07bff", "#ff8fc8"];
+    for (let i = 0, yy = y; yy < y + h; i++, yy += 32 * u) { c.fillStyle = rb[i % 8]; c.fillRect(x, yy, w, 32 * u); }
+  }
+  c.restore();
+}
+
+/* ============================================================
+   Renderer, scene, toon look
+   ============================================================ */
+const canvas = $("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#2b2050");
+const camera = new THREE.PerspectiveCamera(34, 1, .05, 100);
+scene.add(new THREE.HemisphereLight("#fff3fb", "#a983d6", 2.2));
+const sun = new THREE.DirectionalLight("#fff2e2", 2.4);
+sun.position.set(2.5, 6, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: .5, far: 20 }); sun.shadow.bias = -.0008;
+scene.add(sun);
+const fill = new THREE.DirectionalLight("#ffd6f0", .9); fill.position.set(-4, 2, 3); scene.add(fill);
+
+const gradMap = new THREE.DataTexture(new Uint8Array([120, 190, 255]), 3, 1, THREE.RedFormat);
+gradMap.minFilter = gradMap.magFilter = THREE.NearestFilter; gradMap.needsUpdate = true;
+const toon = (color, extra = {}) => new THREE.MeshToonMaterial({ color, gradientMap: gradMap, ...extra });
+const basic = (color, extra = {}) => new THREE.MeshBasicMaterial({ color, ...extra });
+const OUT = new THREE.ShaderMaterial({
+  uniforms: { t: { value: .007 }, c: { value: new THREE.Color("#3a2658") } },
+  vertexShader: "uniform float t; void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position + normal * t, 1.0); }",
+  fragmentShader: "uniform vec3 c; void main(){ gl_FragColor = vec4(c, 1.0); }",
+  side: THREE.BackSide
+});
+function M(geo, mat, parent, o = {}) {
+  const m = new THREE.Mesh(geo, mat);
+  if (o.pos) m.position.set(...o.pos); if (o.rot) m.rotation.set(...o.rot); if (o.scale) m.scale.set(...o.scale);
+  m.castShadow = o.cast !== false; m.receiveShadow = !!o.receive;
+  if (o.outline !== false) { const ol = new THREE.Mesh(geo, OUT); ol.castShadow = false; ol.raycast = () => {}; m.add(ol); }
+  if (parent) parent.add(m);
+  return m;
+}
+const byY = pts => pts.slice().sort((a, b) => a[1] - b[1]);
+const lathe = (pts, seg = 40, ps = 0, pl = Math.PI * 2) => new THREE.LatheGeometry(byY(pts).map(([r, y]) => new THREE.Vector2(r, y)), seg, ps, pl);
+function waveLathe(pts, seg, amp, freq, fromY) {
+  const g = lathe(pts, seg), p = g.attributes.position, minY = Math.min(...pts.map(q => q[1]));
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (y < fromY) { const a = Math.atan2(x, z), k = (fromY - y) / (fromY - minY || 1), r = Math.hypot(x, z) + Math.sin(a * freq) * amp * k; p.setX(i, Math.sin(a) * r); p.setZ(i, Math.cos(a) * r); }
+  }
+  g.computeVertexNormals(); return g;
+}
+function rAt(prof, y) {
+  for (let i = 0; i < prof.length - 1; i++) { const [r0, y0] = prof[i], [r1, y1] = prof[i + 1]; if (y >= y0 && y <= y1) return r0 + (r1 - r0) * (y - y0) / ((y1 - y0) || 1); }
+  return y < prof[0][1] ? prof[0][0] : prof[prof.length - 1][0];
+}
+function shell(prof, pad, y0, y1, step = .02) { const pts = []; for (let y = y0; y <= y1 + 1e-6; y += step) pts.push([rAt(prof, y) + pad, y]); return pts; }
+
+const texCache = new Map();
+function fabricTexture(color, print) {
+  const key = color + print;
+  if (!texCache.has(key)) {
+    const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+    drawPrint(cv.getContext("2d"), print, color, 0, 0, 256, 256, 1);
+    const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    texCache.set(key, t);
+  }
+  return texCache.get(key);
+}
+function fabricMat(spec, rep = [4, 3]) {
+  const t = fabricTexture(spec.color, spec.print).clone(); t.repeat.set(...rep); t.needsUpdate = true;
+  return toon("#ffffff", { map: t, side: THREE.DoubleSide });
+}
+
+/* ============================================================
+   The doll
+   ============================================================ */
+const TOR = [[.001, .9], [.15, .92], [.18, 1.0], [.165, 1.12], [.122, 1.24], [.128, 1.32], [.152, 1.42], [.158, 1.5], [.14, 1.57], [.085, 1.615], [.05, 1.63], [.001, 1.635]];
+const ARM = [[.001, -.56], [.03, -.55], [.036, -.52], [.042, -.33], [.04, -.29], [.046, -.25], [.052, -.05], [.05, 0], [.001, .02]];
+const LEG = [[.001, .05], [.04, .06], [.046, .1], [.06, .2], [.066, .32], [.056, .48], [.068, .56], [.088, .75], [.1, .92], [.098, 1.0], [.001, 1.02]];
+const SKINS = ["#f6d7c3", "#f1c8a6", "#e3a982", "#c98d63", "#a8693f", "#7d4a2b", "#5a3420", "#3f2416"];
+const HAIRS = ["#3a2418", "#1d1412", "#6b3f22", "#b8743a", "#e9c77b", "#c2306e", "#8b5cf6", "#4fb3e8"];
+const EYES = ["#5a3a22", "#2d6fd1", "#3fae6a", "#8a6a3a", "#8b5cf6"];
+const STYLES = [["largo", "Largo"], ["coletas", "Coletas"], ["mono", "Moñitos"], ["corto", "Corto"]];
+let dollCfg = store.get("moda3d.muneca", { skin: SKINS[1], hair: HAIRS[0], eyes: EYES[0], style: "largo" });
+
+function buildHair(cfg, head) {
+  const h = toon(cfg.hair, { side: THREE.DoubleSide }), g = new THREE.Group(); head.add(g);
+  M(new THREE.SphereGeometry(.28, 44, 26, 0, Math.PI * 2, 0, Math.PI * .53), h, g, { scale: [1, 1.06, .99], rot: [-.34, 0, 0] });
+  [[-.1, .155, .19, .55], [.035, .19, .185, -.15], [.14, .15, .165, -.6]].forEach(([x, y, z, rz]) => M(new THREE.SphereGeometry(.1, 20, 14), h, g, { pos: [x, y, z], rot: [-.5, 0, rz], scale: [1.35, .55, .55] }));
+  if (cfg.style === "largo") {
+    const part = new THREE.LatheGeometry(byY([[.25, -.5], [.265, -.4], [.278, -.22], [.286, -.06], [.283, .05]]).map(([r, y]) => new THREE.Vector2(r, y)), 40, Math.PI * .42, Math.PI * 1.16);
+    M(part, h, g);
+    [-1, 1].forEach(s => M(new THREE.CapsuleGeometry(.048, .3, 6, 14), h, g, { pos: [s * .232, -.24, .07], rot: [.1, 0, s * .1] }));
+  } else if (cfg.style === "corto") {
+    M(new THREE.LatheGeometry(byY([[.27, -.16], [.282, -.06], [.285, .05]]).map(([r, y]) => new THREE.Vector2(r, y)), 40, Math.PI * .4, Math.PI * 1.2), h, g);
+  } else if (cfg.style === "coletas") {
+    [-1, 1].forEach(s => {
+      [[.29, .0, -.05, .075], [.34, -.12, -.07, .078], [.36, -.26, -.07, .066], [.35, -.37, -.06, .046]].forEach(([x, y, z, r]) => M(new THREE.SphereGeometry(r, 20, 14), h, g, { pos: [s * x, y, z] }));
+      M(new THREE.TorusGeometry(.04, .016, 8, 20), toon("#ff6fae"), g, { pos: [s * .275, .03, -.05], rot: [0, Math.PI / 2, .3 * s] });
+    });
+  } else if (cfg.style === "mono") {
+    [-1, 1].forEach(s => {
+      const geo = new THREE.IcosahedronGeometry(.13, 3), p = geo.attributes.position, R = rng(s > 0 ? 5 : 7);
+      for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3().fromBufferAttribute(p, i); v.multiplyScalar(1 + (R() - .5) * .08); p.setXYZ(i, v.x, v.y, v.z); }
+      geo.computeVertexNormals();
+      M(geo, h, g, { pos: [s * .2, .2, -.04] });
+      M(new THREE.TorusGeometry(.07, .016, 8, 24), toon("#ffd85e"), g, { pos: [s * .155, .14, -.03], rot: [1.2, 0, s * .8] });
+    });
+  }
+  return g;
+}
+function buildDoll(cfg) {
+  const root = new THREE.Group(), R = { root, arms: [], legs: [], eyes: [], slots: {} };
+  const skin = toon(cfg.skin), skinD = toon(new THREE.Color(cfg.skin).multiplyScalar(.84));
+  R.legs = [-1, 1].map(s => { const g = new THREE.Group(); g.position.x = s * .085; root.add(g); M(lathe(LEG, 28), skin, g); M(new THREE.SphereGeometry(.052, 20, 14), skin, g, { pos: [0, .035, .04], scale: [.85, .62, 1.75] }); return g; });
+  M(lathe(TOR, 44), skin, root, { scale: [1, 1, .72] });
+  R.base = M(lathe(shell(TOR, .008, .9, 1.46).concat([[.15, 1.47]]), 44), toon("#d8c6f7", { side: THREE.DoubleSide }), root, { scale: [1, 1, .73] });
+  M(new THREE.CylinderGeometry(.044, .05, .16, 20), skin, root, { pos: [0, 1.68, 0] });
+  R.arms = [-1, 1].map(s => {
+    const g = new THREE.Group(); g.position.set(s * .165, 1.55, 0); g.rotation.z = s * .17; root.add(g);
+    M(new THREE.SphereGeometry(.052, 20, 14), skin, g, { outline: false }); M(lathe(ARM, 24), skin, g);
+    M(new THREE.SphereGeometry(.04, 18, 12), skin, g, { pos: [0, -.6, .005], scale: [.8, 1.25, .5] });
+    return g;
+  });
+  const head = new THREE.Group(); head.position.y = 1.97; root.add(head); R.head = head;
+  M(new THREE.SphereGeometry(.26, 48, 36), skin, head, { scale: [1, 1.05, .95] });
+  const sz = (x, y) => .95 * Math.sqrt(Math.max(0, .0676 - x * x - (y / 1.05) ** 2));
+  const place = (obj, x, y, off = 0) => { const z = sz(x, y), n = new THREE.Vector3(x, y / 1.1025, z / .9025).normalize(); obj.position.set(x + n.x * off, y + n.y * off, z + n.z * off); obj.rotation.set(-Math.asin(n.y), Math.atan2(n.x, n.z), 0, "YXZ"); head.add(obj); return obj; };
+  [-1, 1].forEach(s => {
+    const e = new THREE.Group(); place(e, s * .088, -.005, -.006);
+    M(new THREE.SphereGeometry(.06, 28, 20), basic("#ffffff"), e, { scale: [1, 1.15, .36], outline: false, cast: false });
+    M(new THREE.SphereGeometry(.053, 28, 20), toon(cfg.eyes), e, { pos: [s * -.003, -.006, .011], scale: [1, 1.12, .3], outline: false, cast: false });
+    M(new THREE.SphereGeometry(.028, 20, 14), basic("#1b1020"), e, { pos: [s * -.003, -.006, .02], scale: [1, 1.1, .3], outline: false, cast: false });
+    M(new THREE.SphereGeometry(.012, 12, 8), basic("#ffffff"), e, { pos: [.016, .022, .03], outline: false, cast: false });
+    M(new THREE.SphereGeometry(.006, 10, 6), basic("#ffffff"), e, { pos: [-.014, -.016, .03], outline: false, cast: false });
+    const pts = []; for (let i = 0; i <= 16; i++) { const a = Math.PI * (1.06 - i / 16 * 1.12); pts.push(new THREE.Vector3(Math.cos(a) * .064, Math.sin(a) * .078 - .002, .012 + Math.sin(a) * .004)); }
+    const tip = s > 0 ? pts[pts.length - 1] : pts[0]; pts.splice(s > 0 ? pts.length : 0, 0, new THREE.Vector3(tip.x + s * .016, tip.y + .012, tip.z));
+    M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, .0075, 6), basic("#22162e"), e, { outline: false, cast: false });
+    R.eyes.push(e);
+  });
+  const browM = toon(new THREE.Color(cfg.hair).multiplyScalar(.8));
+  [-1, 1].forEach(s => { const pts = [-1, 0, 1].map(t => { const x = s * .088 + t * .048, y = .108 + (1 - t * t) * .012; return new THREE.Vector3(x, y, sz(x, y) + .004); }); M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, .0085, 6), browM, head, { outline: false, cast: false }); });
+  place(new THREE.Mesh(new THREE.SphereGeometry(.018, 14, 10), skinD), 0, -.07, .0);
+  const mg = new THREE.Group(); place(mg, 0, -.138, .003);
+  const ms = new THREE.Shape(); ms.moveTo(-.062, .006); ms.quadraticCurveTo(0, .02, .062, .006); ms.quadraticCurveTo(0, -.075, -.062, .006);
+  M(new THREE.ShapeGeometry(ms, 16), basic("#b54150"), mg, { outline: false, cast: false });
+  const ts = new THREE.Shape(); ts.moveTo(-.052, .004); ts.quadraticCurveTo(0, .016, .052, .004); ts.lineTo(.046, -.014); ts.quadraticCurveTo(0, -.006, -.046, -.014); ts.closePath();
+  M(new THREE.ShapeGeometry(ts, 12), basic("#ffffff"), mg, { pos: [0, 0, .001], outline: false, cast: false });
+  [-1, 1].forEach(s => { place(new THREE.Mesh(new THREE.CircleGeometry(.036, 20), basic("#ff7a95", { transparent: true, opacity: .32, depthWrite: false })), s * .155, -.07, .004); });
+  [-1, 1].forEach(s => M(new THREE.SphereGeometry(.042, 16, 12), skin, head, { pos: [s * .255, -.02, -.01], scale: [.45, 1, .8] }));
+  R.hair = buildHair(cfg, head);
+  return R;
+}
+
+/* ============================================================
+   Garments: catalog, 3D builders, flat drawings and patterns
+   ============================================================ */
+const CAT = {
+  arriba: [["camiseta", "Camiseta"], ["blusa", "Blusa de volantes"], ["top", "Top"], ["sudadera", "Sudadera"]],
+  abajo: [["falda", "Falda"], ["faldavuelo", "Falda de vuelo"], ["pantalon", "Pantalón"], ["short", "Short"]],
+  vestido: [["vestido", "Vestido"], ["vestidolargo", "Vestido largo"]],
+  zapatos: [["tenis", "Tenis"], ["botas", "Botas"], ["bailarinas", "Bailarinas"]]
+};
+const NAME = {}, SLOT = {};
+Object.entries(CAT).forEach(([slot, list]) => list.forEach(([id, n]) => { NAME[id] = n; SLOT[id] = slot; }));
+const ART = { camiseta: "una camiseta", blusa: "una blusa de volantes", top: "un top", sudadera: "una sudadera", falda: "una falda", faldavuelo: "una falda de vuelo", pantalon: "un pantalón", short: "un short", vestido: "un vestido", vestidolargo: "un vestido largo", tenis: "unos tenis", botas: "unas botas", bailarinas: "unas bailarinas" };
+
+const topShell = (pad, y0, y1 = 1.6) => shell(TOR, pad, y0, y1).concat([[.085 + pad * .5, y1 + .022]]);
+const sleeveP = (pad, yb) => shell(ARM, pad, yb, -.02).concat([[.074, .012], [.062, .052]]);
+const G3 = {
+  camiseta: (m, R) => [M(lathe(topShell(.02, .98), 48), m, R.root, { scale: [1, 1, .75] }), ...R.arms.map(a => M(lathe(sleeveP(.018, -.17), 28), m, a))],
+  blusa: (m, R) => [
+    M(lathe(topShell(.02, 1.0), 48), m, R.root, { scale: [1, 1, .75] }),
+    M(waveLathe([[.205, 1.01], [.26, .93]], 64, .014, 14, 1.0), m, R.root, { scale: [1, 1, .78] }),
+    M(waveLathe([[.155, 1.565], [.092, 1.622]], 48, .01, 12, 1.6), m, R.root, { scale: [1, 1, .8] }),
+    ...R.arms.map(a => M(waveLathe([[.062, .05], [.074, .0], [.1, -.08], [.135, -.14]], 36, .016, 9, -.03), m, a))
+  ],
+  top: (m, R) => {
+    const o = [M(lathe(shell(TOR, .016, .98, 1.47).concat([[.135, 1.48]]), 48), m, R.root, { scale: [1, 1, .75] })];
+    [-1, 1].forEach(s => o.push(M(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(s * .095, 1.46, .1), new THREE.Vector3(s * .115, 1.6, .02), new THREE.Vector3(s * .095, 1.46, -.1)]), 16, .013, 8), m, R.root)));
+    return o;
+  },
+  sudadera: (m, R) => {
+    const o = [M(lathe(topShell(.036, .9), 48), m, R.root, { scale: [1, 1, .77] })];
+    R.arms.forEach(a => { o.push(M(lathe(shell(ARM, .026, -.5, -.02).concat([[.08, .012], [.066, .055]]), 28), m, a)); o.push(M(new THREE.TorusGeometry(.068, .014, 8, 24), m, a, { pos: [0, -.5, 0], rot: [Math.PI / 2, 0, 0] })); });
+    o.push(M(new THREE.SphereGeometry(.2, 32, 18, Math.PI, Math.PI, 0, Math.PI * .62), m, R.root, { pos: [0, 1.7, -.07], rot: [.55, 0, 0], scale: [1.15, .9, 1] }));
+    o.push(M(new THREE.BoxGeometry(.2, .09, .015), m, R.root, { pos: [0, 1.04, .158], rot: [-.08, 0, 0] }));
+    [-1, 1].forEach(s => o.push(M(new THREE.CylinderGeometry(.006, .006, .13, 6), toon("#ffffff"), R.root, { pos: [s * .035, 1.55, .13], outline: false })));
+    return o;
+  },
+  falda: (m, R) => [M(lathe([[.133, 1.25], [.15, 1.15], [.2, 1.0], [.25, .82], [.256, .8]], 56), m, R.root, { scale: [1, 1, .82] }), M(new THREE.TorusGeometry(.136, .013, 8, 40), m, R.root, { pos: [0, 1.25, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .78, 1] })],
+  faldavuelo: (m, R) => [M(waveLathe([[.133, 1.25], [.16, 1.15], [.26, .95], [.35, .8]], 72, .028, 11, 1.12), m, R.root, { scale: [1, 1, .86] }), M(new THREE.TorusGeometry(.136, .013, 8, 40), m, R.root, { pos: [0, 1.25, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .78, 1] })],
+  pantalon: (m, R) => [M(lathe([[.03, .9], [.155, .93], [.198, 1.0], [.18, 1.12], [.137, 1.26]], 48), m, R.root, { scale: [1, 1, .8] }), ...R.legs.map(l => M(lathe(shell(LEG, .022, .1, .98), 28), m, l)), ...R.legs.map(l => M(new THREE.TorusGeometry(.07, .01, 8, 24), m, l, { pos: [0, .1, 0], rot: [Math.PI / 2, 0, 0] }))],
+  short: (m, R) => [M(lathe([[.03, .9], [.155, .93], [.198, 1.0], [.18, 1.12], [.137, 1.26]], 48), m, R.root, { scale: [1, 1, .8] }), ...R.legs.map(l => M(lathe([[.112, .72], [.106, .8], ...shell(LEG, .024, .84, .98)], 28), m, l))],
+  vestido: (m, R) => [
+    M(lathe(topShell(.02, 1.2), 48), m, R.root, { scale: [1, 1, .75] }),
+    M(lathe([[.13, 1.24], [.16, 1.15], [.24, .95], [.31, .72], [.315, .7]], 64), m, R.root, { scale: [1, 1, .86] }),
+    M(new THREE.TorusGeometry(.128, .016, 8, 40), toon("#ffffff"), R.root, { pos: [0, 1.23, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .76, 1] }),
+    ...R.arms.map(a => M(new THREE.SphereGeometry(.078, 24, 16), m, a, { pos: [0, -.035, 0], scale: [1, .85, 1] }))
+  ],
+  vestidolargo: (m, R) => [
+    M(lathe(topShell(.02, 1.2), 48), m, R.root, { scale: [1, 1, .75] }),
+    M(lathe([[.13, 1.24], [.17, 1.1], [.3, .7], [.4, .3], [.41, .26]], 64), m, R.root, { scale: [1, 1, .86] }),
+    M(waveLathe([[.395, .32], [.47, .1]], 72, .03, 12, .3), m, R.root, { scale: [1, 1, .86] }),
+    M(new THREE.TorusGeometry(.128, .016, 8, 40), toon("#ffffff"), R.root, { pos: [0, 1.23, 0], rot: [Math.PI / 2, 0, 0], scale: [1, .76, 1] }),
+    ...R.arms.map(a => M(lathe(sleeveP(.018, -.12), 28), m, a))
+  ],
+  tenis: (m, R) => R.legs.flatMap(l => [
+    M(new THREE.SphereGeometry(.066, 24, 16), m, l, { pos: [0, .045, .04], scale: [.92, .68, 1.75] }),
+    M(new THREE.CylinderGeometry(.068, .068, .026, 28), toon("#ffffff"), l, { pos: [0, .013, .045], scale: [.98, 1, 1.85] }),
+    M(new THREE.TorusGeometry(.05, .012, 8, 20), toon("#ffffff"), l, { pos: [0, .085, 0], rot: [Math.PI / 2, 0, 0], outline: false }),
+    ...[0, 1, 2].map(i => M(new THREE.BoxGeometry(.04, .006, .008), toon("#ffffff"), l, { pos: [0, .093 - i * .009, .045 + i * .022], rot: [-.5, 0, 0], outline: false }))
+  ]),
+  botas: (m, R) => R.legs.flatMap(l => [
+    M(new THREE.SphereGeometry(.066, 24, 16), m, l, { pos: [0, .045, .04], scale: [.92, .68, 1.75] }),
+    M(lathe([[.062, .05], [.072, .2], [.08, .32], [.078, .44]], 28), m, l),
+    M(new THREE.TorusGeometry(.08, .014, 8, 24), m, l, { pos: [0, .44, 0], rot: [Math.PI / 2, 0, 0] }),
+    M(new THREE.CylinderGeometry(.068, .068, .03, 28), toon("#3b2a2a"), l, { pos: [0, .015, .045], scale: [.98, 1, 1.85] })
+  ]),
+  bailarinas: (m, R) => R.legs.flatMap(l => [
+    M(new THREE.SphereGeometry(.062, 24, 16, 0, Math.PI * 2, Math.PI * .35, Math.PI * .65), m, l, { pos: [0, .052, .04], scale: [.92, .7, 1.75] }),
+    M(new THREE.CylinderGeometry(.064, .064, .014, 28), toon("#f4e3d3"), l, { pos: [0, .008, .045], scale: [.98, 1, 1.85] }),
+    ...[-1, 1].map(s => M(new THREE.SphereGeometry(.017, 12, 8), m, l, { pos: [s * .02, .07, .12], scale: [1, .7, .6] }))
+  ])
+};
+
+/* Flat drawings (front or side view), used for icons and the sewing machine. y grows downwards. */
+const mirrorX = p => p.map(([x, y]) => [-x, y]);
+const FL = {
+  camiseta: { o: [[-14, 0], [-6, 5], [0, 7], [6, 5], [14, 0], [30, 9], [40, 26], [29, 33], [25, 27], [25, 74], [-25, 74], [-25, 27], [-29, 33], [-40, 26], [-30, 9]],
+    seams: [["el hombro izquierdo", [[-14, 1], [-29, 9]]], ["el hombro derecho", [[14, 1], [29, 9]]], ["la manga izquierda", [[-30, 11], [-25, 27]]], ["la manga derecha", [[30, 11], [25, 27]]], ["el costado izquierdo", [[-25, 30], [-25, 72]]], ["el costado derecho", [[25, 30], [25, 72]]]] },
+  blusa: { o: [[-14, 0], [-6, 5], [0, 7], [6, 5], [14, 0], [30, 9], [38, 13], [44, 21], [45, 28], [39, 30], [34, 29], [29, 33], [25, 27], [25, 70], [-25, 70], [-25, 27], [-29, 33], [-34, 29], [-39, 30], [-45, 28], [-44, 21], [-38, 13], [-30, 9]], ruffle: true,
+    seams: [["el hombro izquierdo", [[-14, 1], [-29, 9]]], ["el hombro derecho", [[14, 1], [29, 9]]], ["el volante izquierdo", [[-30, 11], [-25, 27]]], ["el volante derecho", [[30, 11], [25, 27]]], ["el costado izquierdo", [[-25, 30], [-25, 68]]], ["el costado derecho", [[25, 30], [25, 68]]]] },
+  top: { o: [[-13, 0], [-8, 0], [-6, 5], [0, 8], [6, 5], [8, 0], [13, 0], [22, 15], [22, 64], [-22, 64], [-22, 15]],
+    seams: [["el costado izquierdo", [[-22, 17], [-22, 62]]], ["el costado derecho", [[22, 17], [22, 62]]], ["el dobladillo de abajo", [[-20, 61], [20, 61]]]] },
+  sudadera: { o: [[-13, 0], [-6, 4], [0, 6], [6, 4], [13, 0], [30, 8], [45, 60], [35, 64], [26, 30], [26, 74], [-26, 74], [-26, 30], [-35, 64], [-45, 60], [-30, 8]], hood: true,
+    seams: [["el hombro izquierdo", [[-13, 1], [-29, 8]]], ["el hombro derecho", [[13, 1], [29, 8]]], ["la manga izquierda", [[-27, 31], [-36, 62]]], ["la manga derecha", [[27, 31], [36, 62]]], ["el costado izquierdo", [[-26, 33], [-26, 72]]], ["el costado derecho", [[26, 33], [26, 72]]]] },
+  falda: { o: [[-20, 0], [20, 0], [32, 46], [-32, 46]], band: true,
+    seams: [["el costado izquierdo", [[-20, 3], [-31, 44]]], ["el costado derecho", [[20, 3], [31, 44]]], ["la pretina", [[-19, 5], [19, 5]]]] },
+  faldavuelo: { o: [[-16, 0], [16, 0], [28, 20], [40, 40], [32, 46], [24, 43], [16, 47], [8, 44], [0, 48], [-8, 44], [-16, 47], [-24, 43], [-32, 46], [-40, 40], [-28, 20]], band: true,
+    seams: [["el costado izquierdo", [[-16, 3], [-37, 40]]], ["el costado derecho", [[16, 3], [37, 40]]], ["la pretina", [[-15, 5], [15, 5]]]] },
+  pantalon: { o: [[-22, 0], [22, 0], [24, 22], [22, 96], [5, 96], [1, 26], [-1, 26], [-5, 96], [-22, 96], [-24, 22]], band: true,
+    seams: [["la pierna izquierda", [[-23, 6], [-22, 94]]], ["la pierna derecha", [[23, 6], [22, 94]]], ["la entrepierna", [[-5, 94], [-1, 27], [1, 27], [5, 94]]], ["la pretina", [[-21, 5], [21, 5]]]] },
+  short: { o: [[-22, 0], [22, 0], [24, 20], [27, 38], [4, 38], [1, 24], [-1, 24], [-4, 38], [-27, 38], [-24, 20]], band: true,
+    seams: [["la pierna izquierda", [[-23, 6], [-26, 36]]], ["la pierna derecha", [[23, 6], [26, 36]]], ["la entrepierna", [[-4, 36], [-1, 25], [1, 25], [4, 36]]], ["la pretina", [[-21, 5], [21, 5]]]] },
+  vestido: { o: [[-14, 0], [-6, 5], [0, 7], [6, 5], [14, 0], [21, 4], [20, 16], [18, 32], [34, 80], [-34, 80], [-18, 32], [-20, 16], [-21, 4]], belt: 32,
+    seams: [["el hombro izquierdo", [[-14, 1], [-20, 4]]], ["el hombro derecho", [[14, 1], [20, 4]]], ["la cintura", [[-18, 32], [18, 32]]], ["el costado izquierdo", [[-20, 7], [-18, 32], [-33, 78]]], ["el costado derecho", [[20, 7], [18, 32], [33, 78]]]] },
+  vestidolargo: { o: [[-14, 0], [-6, 5], [0, 7], [6, 5], [14, 0], [24, 6], [28, 18], [22, 22], [20, 16], [18, 32], [40, 116], [-40, 116], [-18, 32], [-20, 16], [-22, 22], [-28, 18], [-24, 6]], belt: 32,
+    seams: [["el hombro izquierdo", [[-14, 1], [-24, 6]]], ["el hombro derecho", [[14, 1], [24, 6]]], ["la cintura", [[-18, 32], [18, 32]]], ["el costado izquierdo", [[-20, 20], [-18, 32], [-39, 114]]], ["el costado derecho", [[20, 20], [18, 32], [39, 114]]]] },
+  tenis: { o: [[-32, 8], [-14, 2], [-6, 10], [8, 16], [24, 20], [34, 26], [37, 34], [35, 40], [-33, 40], [-35, 28]], sole: 34,
+    seams: [["el talón", [[-31, 10], [-33, 32]]], ["la lengüeta", [[-6, 11], [2, 30]]], ["la suela", [[-32, 36], [35, 36]]]] },
+  botas: { o: [[-24, 0], [-6, 0], [-4, 40], [6, 46], [26, 52], [34, 58], [36, 66], [-26, 66], [-28, 40]], sole: 60,
+    seams: [["la caña", [[-23, 2], [-27, 40]]], ["el frente", [[-5, 2], [-4, 40]]], ["la suela", [[-26, 62], [34, 62]]]] },
+  bailarinas: { o: [[-31, 16], [-18, 10], [-4, 10], [10, 12], [26, 16], [34, 22], [35, 30], [-33, 30]], sole: 26, bow: true,
+    seams: [["el talón", [[-30, 17], [-32, 27]]], ["la suela", [[-32, 27], [34, 27]]]] }
+};
+function flatBox(o) { const xs = o.map(p => p[0]), ys = o.map(p => p[1]); return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) }; }
+function polyPath(c, pts, closed = true) { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); if (closed) c.closePath(); }
+/* draws a flat garment into ctx; the ctx transform must already map flat units to pixels */
+function drawFlat(c, id, spec, ppu) {
+  const f = FL[id], u = 1 / ppu;
+  c.save(); polyPath(c, f.o); c.clip();
+  const b = flatBox(f.o); drawPrint(c, spec.print, spec.color, b.x0 - 2, b.y0 - 2, b.x1 - b.x0 + 4, b.y1 - b.y0 + 4, .22);
+  c.fillStyle = "rgba(255,255,255,.12)"; c.fillRect(b.x0, b.y0, (b.x1 - b.x0) * .4, b.y1 - b.y0);
+  if (f.sole) { c.fillStyle = id === "botas" ? "#3b2a2a" : id === "bailarinas" ? "#f4e3d3" : "#ffffff"; c.fillRect(b.x0 - 2, f.sole, b.x1 - b.x0 + 4, 40); }
+  c.restore();
+  c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = "#3a2658"; c.lineWidth = 2.6 * u;
+  if (f.hood) { c.save(); c.fillStyle = shade(spec.color, -.18); c.beginPath(); c.ellipse(0, -4, 16, 9, 0, Math.PI, 0); c.fill(); c.stroke(); c.restore(); }
+  polyPath(c, f.o); c.stroke();
+  c.lineWidth = 1.8 * u; c.strokeStyle = "rgba(58,38,88,.55)";
+  if (["camiseta", "blusa", "sudadera", "vestido", "vestidolargo"].includes(id)) { c.beginPath(); c.moveTo(-6, 5); c.quadraticCurveTo(0, 9, 6, 5); c.stroke(); }
+  if (f.band) { c.beginPath(); c.moveTo(f.o[0][0] + 1, 6); c.lineTo(f.o[1][0] - 1, 6); c.stroke(); }
+  if (f.belt) { c.fillStyle = "#ffffff"; c.fillRect(-18, f.belt - 2.5, 36, 5); c.strokeRect(-18, f.belt - 2.5, 36, 5); }
+  if (id === "sudadera") { c.strokeRect(-12, 46, 24, 12); }
+  if (id === "tenis") { c.strokeStyle = "#ffffff"; c.lineWidth = 2.2 * u; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-4 + i * 5, 12 + i * 3); c.lineTo(4 + i * 5, 16 + i * 3); c.stroke(); } }
+  if (f.bow) { c.fillStyle = shade(spec.color, -.25); c.beginPath(); c.ellipse(24, 15, 5, 3, .5, 0, 7); c.ellipse(32, 17, 5, 3, -.5, 0, 7); c.fill(); }
+}
+function flatIcon(cv, id, spec) {
+  const c = cv.getContext("2d"), f = FL[id], b = flatBox(f.o), pad = 10, W = cv.width, H = cv.height;
+  const s = Math.min((W - pad * 2) / (b.x1 - b.x0), (H - pad * 2) / (b.y1 - b.y0 + (f.hood ? 12 : 0)));
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
+  c.setTransform(s, 0, 0, s, W / 2 - (b.x0 + b.x1) / 2 * s, H / 2 - (b.y0 + b.y1) / 2 * s + (f.hood ? 6 * s : 0));
+  drawFlat(c, id, spec, s);
+}
+
+/* Pattern pieces (y down, roughly centimetres) */
+function ellipsePts(rx, ry, n = 26, squeeze = .82) { const p = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; p.push([Math.cos(a) * rx * (Math.sin(a) < 0 ? squeeze : 1), Math.sin(a) * ry]); } return p; }
+function halfRing(R1, R2, n = 14) { const p = []; for (let i = 0; i <= n; i++) { const a = Math.PI - i / n * Math.PI; p.push([Math.cos(a) * R1, Math.sin(a) * R1]); } for (let i = n; i >= 0; i--) { const a = Math.PI - i / n * Math.PI; p.push([Math.cos(a) * R2, Math.sin(a) * R2]); } return p; }
+const PP = {
+  teeF: [[-24, 6], [-10, 0], [-7, 5], [0, 8], [7, 5], [10, 0], [24, 6], [25, 16], [21, 24], [22, 30], [22, 62], [-22, 62], [-22, 30], [-21, 24], [-25, 16]],
+  teeB: [[-24, 6], [-10, 0], [-7, 2], [0, 3], [7, 2], [10, 0], [24, 6], [25, 16], [21, 24], [22, 30], [22, 62], [-22, 62], [-22, 30], [-21, 24], [-25, 16]],
+  slS: [[-18, 16], [-13, 6], [-6, 1], [0, 0], [6, 1], [13, 6], [18, 16], [16, 26], [-16, 26]],
+  slL: [[-18, 16], [-13, 6], [-6, 1], [0, 0], [6, 1], [13, 6], [18, 16], [11, 60], [-11, 60]],
+  ruffle: halfRing(26, 16),
+  tank: [[-22, 10], [-14, 0], [-10, 0], [-8, 6], [0, 9], [8, 6], [10, 0], [14, 0], [22, 10], [20, 20], [21, 26], [21, 50], [-21, 50], [-21, 26], [-20, 20]],
+  tankB: [[-22, 10], [-14, 0], [-10, 0], [-8, 3], [0, 4], [8, 3], [10, 0], [14, 0], [22, 10], [20, 20], [21, 26], [21, 50], [-21, 50], [-21, 26], [-20, 20]],
+  hood: [[0, 0], [14, 0], [24, 6], [30, 18], [30, 30], [24, 40], [10, 40], [0, 36]],
+  skirt: [[-18, 0], [18, 0], [28, 40], [-28, 40]],
+  band: [[-34, 0], [34, 0], [34, 7], [-34, 7]],
+  half: halfRing(36, 11),
+  pant: [[-14, 0], [12, 0], [14, 8], [20, 16], [16, 84], [-12, 84]],
+  pantB: [[-16, 0], [12, 0], [15, 10], [23, 18], [18, 84], [-12, 84]],
+  shortF: [[-14, 0], [12, 0], [14, 8], [20, 16], [21, 32], [-14, 32]],
+  shortB: [[-16, 0], [12, 0], [15, 10], [23, 18], [23, 32], [-14, 32]],
+  bodF: [[-20, 8], [-11, 0], [-8, 5], [0, 9], [8, 5], [11, 0], [20, 8], [19, 18], [18, 32], [-18, 32], [-19, 18]],
+  bodB: [[-20, 8], [-11, 0], [-8, 2], [0, 3], [8, 2], [11, 0], [20, 8], [19, 18], [18, 32], [-18, 32], [-19, 18]],
+  dskirt: [[-22, 0], [22, 0], [36, 46], [-36, 46]],
+  lskirt: [[-20, 0], [20, 0], [38, 86], [-38, 86]],
+  sole: ellipsePts(9, 17),
+  upper: [[-9, 0], [9, 0], [11, 8], [10, 18], [6, 24], [0, 26], [-6, 24], [-10, 18], [-11, 8]],
+  tongue: [[-5, 0], [5, 0], [6, 16], [-6, 16]],
+  shaft: [[-11, 0], [11, 0], [12, 32], [-12, 32]],
+  ballet: [[-10, 12], [-7, 3], [0, 0], [7, 3], [10, 12], [9, 18], [-9, 18]]
+};
+const PIECES = {
+  camiseta: [["Delantero", PP.teeF, 1], ["Espalda", PP.teeB, 1], ["Manga", PP.slS, 2]],
+  blusa: [["Delantero", PP.teeF, 1], ["Espalda", PP.teeB, 1], ["Volante", PP.ruffle, 2]],
+  top: [["Delantero", PP.tank, 1], ["Espalda", PP.tankB, 1]],
+  sudadera: [["Delantero", PP.teeF, 1], ["Espalda", PP.teeB, 1], ["Manga larga", PP.slL, 2], ["Capucha", PP.hood, 2]],
+  falda: [["Delantera", PP.skirt, 1], ["Trasera", PP.skirt, 1], ["Pretina", PP.band, 1]],
+  faldavuelo: [["Medio círculo", PP.half, 2], ["Pretina", PP.band, 1]],
+  pantalon: [["Pierna delantera", PP.pant, 2], ["Pierna trasera", PP.pantB, 2]],
+  short: [["Pierna delantera", PP.shortF, 2], ["Pierna trasera", PP.shortB, 2]],
+  vestido: [["Cuerpo delantero", PP.bodF, 1], ["Cuerpo espalda", PP.bodB, 1], ["Falda", PP.dskirt, 2]],
+  vestidolargo: [["Cuerpo delantero", PP.bodF, 1], ["Cuerpo espalda", PP.bodB, 1], ["Falda larga", PP.lskirt, 2]],
+  tenis: [["Suela", PP.sole, 2], ["Capellada", PP.upper, 2], ["Lengüeta", PP.tongue, 2]],
+  botas: [["Suela", PP.sole, 2], ["Caña", PP.shaft, 2]],
+  bailarinas: [["Suela", PP.sole, 2], ["Capellada", PP.ballet, 2]]
+};
+function resample(pts, step, closed = true) {
+  const P = closed ? pts.concat([pts[0]]) : pts, out = []; let carry = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    const [ax, ay] = P[i], [bx, by] = P[i + 1], L = Math.hypot(bx - ax, by - ay); let d = carry;
+    while (d <= L) { const t = d / (L || 1); out.push([ax + (bx - ax) * t, ay + (by - ay) * t]); d += step; }
+    carry = d - L;
+  }
+  if (!closed) out.push(P[P.length - 1]);
+  return out;
+}
+const polyLen = pts => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+function pointAt(pts, d) { for (let i = 0; i < pts.length - 1; i++) { const L = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]); if (d <= L || i === pts.length - 2) { const t = clamp(d / (L || 1), 0, 1); return { p: [lerp(pts[i][0], pts[i + 1][0], t), lerp(pts[i][1], pts[i + 1][1], t)], dir: [pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]] }; } d -= L; } return { p: pts[pts.length - 1], dir: [0, 1] }; }
+
+/* ============================================================
+   Stage 1: the dressing room
+   ============================================================ */
+const room = new THREE.Group(); scene.add(room);
+function canvasTex(w, h, draw, rep) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; }
+(function buildRoom() {
+  const wallT = canvasTex(512, 512, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#c7a6f2"); g.addColorStop(1, "#f3b9d8"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = "rgba(255,255,255,.28)"; const R = rng(4); for (let i = 0; i < 26; i++) { const x = R() * w, y = R() * h * .8; R() > .5 ? starPath(c, x, y, 8 + R() * 8) : heartPath(c, x, y, 6 + R() * 5); c.fill(); }
+  });
+  M(new THREE.PlaneGeometry(14, 7), toon("#ffffff", { map: wallT }), room, { pos: [0, 3.2, -2.6], outline: false, cast: false, receive: true });
+  const floorT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#e8a9c6"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(255,255,255,.25)"; c.lineWidth = 3; for (let i = 0; i <= w; i += 64) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.stroke(); } }, [10, 6]);
+  M(new THREE.PlaneGeometry(14, 8), toon("#ffffff", { map: floorT }), room, { pos: [0, 0, 1.2], rot: [-Math.PI / 2, 0, 0], outline: false, cast: false, receive: true });
+  const rugT = canvasTex(512, 512, (c, w, h) => { c.fillStyle = "#b494ec"; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, 7); c.fill(); c.strokeStyle = "#e6dafd"; c.lineWidth = 26; c.lineCap = "round"; for (let i = 0; i < 6; i++) { c.beginPath(); const a = i / 6 * Math.PI * 2; c.arc(w / 2 + Math.cos(a) * 120, h / 2 + Math.sin(a) * 120, 90, a, a + 2.2); c.stroke(); } });
+  M(new THREE.CircleGeometry(1.25, 48), toon("#ffffff", { map: rugT, transparent: true }), room, { pos: [0, .006, .1], rot: [-Math.PI / 2, 0, 0], outline: false, cast: false, receive: true });
+  // curtains with folds
+  const curtain = (sx) => { const g = new THREE.PlaneGeometry(1.6, 3.6, 40, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 18) * .06); g.computeVertexNormals(); M(g, toon("#8f63d8", { side: THREE.DoubleSide }), room, { pos: [sx, 1.8, -2.3], outline: false, receive: true }); };
+  curtain(-2.1); curtain(2.1);
+  M(new THREE.BoxGeometry(5.6, .35, .3), toon("#7a4fc8"), room, { pos: [0, 3.55, -2.25] });
+  // shelves with folded clothes
+  [-1, 1].forEach(s => {
+    const x = s * 3.55; M(new THREE.BoxGeometry(1.5, 3.2, .5), toon("#f6c3a0"), room, { pos: [x, 1.6, -2.35], receive: true });
+    [.55, 1.35, 2.15].forEach((y, i) => { M(new THREE.BoxGeometry(1.36, .05, .46), toon("#e8a77f"), room, { pos: [x, y - .2, -2.1] });
+      [["#ffb3d1", "#c9b3ec", "#9fd0ff"], ["#ffd85e", "#ff9fd0", "#b8f0d0"], ["#c9b3ec", "#ff7a8a", "#ffffff"]][i].forEach((col, k) => M(new THREE.BoxGeometry(.36, .1, .3), toon(col), room, { pos: [x - .4 + k * .4, y - .12, -2.05] }));
+    });
+  });
+  // string lights
+  const bulbs = new THREE.Group(); room.add(bulbs);
+  for (let i = 0; i <= 26; i++) { const t = i / 26, x = -3.2 + t * 6.4, y = 3.25 - Math.sin(t * Math.PI * 2) ** 2 * .35; M(new THREE.SphereGeometry(.045, 10, 8), basic("#fff1a8"), bulbs, { pos: [x, y, -2.2], outline: false, cast: false }); }
+  // heart mirror
+  const hs = new THREE.Shape(); hs.moveTo(0, -.45); hs.bezierCurveTo(-.65, 0, -.45, .55, 0, .25); hs.bezierCurveTo(.45, .55, .65, 0, 0, -.45);
+  M(new THREE.ExtrudeGeometry(hs, { depth: .06, bevelEnabled: true, bevelSize: .03, bevelThickness: .02, bevelSegments: 2 }), toon("#f6d7c3"), room, { pos: [-2.35, 2.2, -2.2], scale: [.9, .9, 1] });
+  M(new THREE.ShapeGeometry(hs), toon("#cfe7ff"), room, { pos: [-2.35, 2.2, -2.07], scale: [.78, .78, 1], outline: false });
+})();
+let doll = buildDoll(dollCfg); room.add(doll.root);
+const worn = {}; // slot -> {key, meshes}
+let outfit = store.get("moda3d.outfit", { arriba: null, abajo: null, vestido: null, zapatos: null });
+let made = store.get("moda3d.hechas", []);
+let trial = null;
+let dollSpin = 0, dollSpinT = 0;
+const specKey = s => s ? s.id + s.color + s.print : "";
+function displayOutfit() {
+  const o = { ...outfit };
+  if (trial) { const sl = SLOT[trial.id]; if (sl === "vestido") { o.vestido = trial; o.arriba = o.abajo = null; } else if (sl === "arriba" || sl === "abajo") { o[sl] = trial; o.vestido = null; } else o[sl] = trial; }
+  return o;
+}
+const REP = { camiseta: [5, 4], blusa: [5, 4], top: [5, 3], sudadera: [5, 4], falda: [6, 3], faldavuelo: [7, 3], pantalon: [3, 6], short: [3, 3], vestido: [6, 4], vestidolargo: [7, 6], tenis: [2, 2], botas: [3, 3], bailarinas: [2, 2] };
+function dressDoll(pop) {
+  const o = displayOutfit();
+  ["zapatos", "abajo", "vestido", "arriba"].forEach(slot => {
+    const s = o[slot], key = specKey(s);
+    if ((worn[slot] && worn[slot].key) === key) return;
+    if (worn[slot]) worn[slot].meshes.forEach(m => m.removeFromParent());
+    worn[slot] = { key, meshes: s ? G3[s.id](fabricMat(s, REP[s.id]), doll) : [] };
+    if (s && pop) { sparkle(); popScale(worn[slot].meshes); }
+  });
+}
+function popScale(meshes) { const base = meshes.map(m => m.scale.clone()); tween(.35, k => meshes.forEach((m, i) => m.scale.copy(base[i]).multiplyScalar(.9 + .1 * ease(k) + Math.sin(k * Math.PI) * .04))); }
+function rebuildDoll() {
+  const rot = doll.root.rotation.y; doll.root.removeFromParent();
+  doll = buildDoll(dollCfg); doll.root.rotation.y = rot; room.add(doll.root);
+  Object.keys(worn).forEach(k => delete worn[k]); dressDoll(false);
+}
+dressDoll(false);
+
+/* sparkles */
+const sparkGroup = new THREE.Group(); scene.add(sparkGroup);
+const sparkTex = canvasTex(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.3, "rgba(255,240,170,.9)"); g.addColorStop(1, "rgba(255,200,240,0)"); c.fillStyle = g; c.fillRect(0, 0, 64, 64); c.fillStyle = "#fff"; starPath(c, 32, 32, 22); c.fill(); });
+function sparkle(n = 26, center = new THREE.Vector3(0, 1.3, 0), spread = .8) {
+  if (reduceMotion) return;
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false }));
+    s.position.copy(center).add(new THREE.Vector3((Math.random() - .5) * spread, (Math.random() - .5) * spread * 1.6, (Math.random() - .2) * spread * .6));
+    s.userData = { v: new THREE.Vector3((Math.random() - .5) * .4, .4 + Math.random() * .6, (Math.random() - .5) * .3), life: 1.1 + Math.random() * .6, age: 0, s: .06 + Math.random() * .08 };
+    s.scale.setScalar(s.userData.s); sparkGroup.add(s);
+  }
+}
+
+/* ============================================================
+   Stage 2: the cutting table
+   ============================================================ */
+const table = new THREE.Group(); table.visible = false; scene.add(table);
+const FW = 320, FH = 200, FWW = 3.2, FHW = 2.0;
+const f2w = (x, y) => new THREE.Vector3((x / FW - .5) * FWW, 0, (y / FH - .5) * FHW);
+let fabricPlane, overlayTex, overlayCv, overlayCtx, chalk, scissors, marker, cutGroup;
+(function buildTable() {
+  M(new THREE.PlaneGeometry(20, 14), toon("#5d4a9a"), table, { pos: [0, -.55, 0], rot: [-Math.PI / 2, 0, 0], outline: false, cast: false, receive: true });
+  const rugT = canvasTex(512, 512, (c, w, h) => { c.fillStyle = "#9b7fe0"; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, 7); c.fill(); c.strokeStyle = "#e6dafd"; c.lineWidth = 34; c.lineCap = "round"; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28; c.beginPath(); c.arc(w / 2 + Math.cos(a) * 130, h / 2 + Math.sin(a) * 130, 100, a, a + 2.4); c.stroke(); } });
+  M(new THREE.CircleGeometry(3.6, 48), toon("#ffffff", { map: rugT, transparent: true }), table, { pos: [0, -.545, 0], rot: [-Math.PI / 2, 0, 0], outline: false, cast: false, receive: true });
+  const matT = canvasTex(1024, 576, (c, w, h) => { c.fillStyle = "#f7a8cd"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(190,60,130,.35)"; c.lineWidth = 2; for (let x = 0; x <= w; x += 32) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); } for (let y = 0; y <= h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); } c.strokeStyle = "rgba(190,60,130,.25)"; c.lineWidth = 3; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(w * (.15 + i * .25), h * .5, 160, 0, 7); c.stroke(); } });
+  M(new THREE.BoxGeometry(5.4, .55, 3.0), [toon("#e98bb8"), toon("#e98bb8"), toon("#ffffff", { map: matT }), toon("#e98bb8"), toon("#e98bb8"), toon("#e98bb8")], table, { pos: [0, -.275, 0], receive: true });
+  [[-2.45, -1.25], [2.45, -1.25], [-2.45, 1.25], [2.45, 1.25]].forEach(([x, z]) => M(new THREE.SphereGeometry(.12, 16, 12), toon("#ff6fae"), table, { pos: [x, .02, z], scale: [1, .35, 1] }));
+  const rulerT = canvasTex(64, 1024, (c, w, h) => { c.fillStyle = "#f4dcae"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8a6a3a"; c.lineWidth = 2; for (let y = 0; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(y % 80 ? 18 : 32, y); c.stroke(); } });
+  M(new THREE.BoxGeometry(.18, .03, 2.7), [toon("#f4dcae"), toon("#f4dcae"), toon("#ffffff", { map: rulerT }), toon("#f4dcae"), toon("#f4dcae"), toon("#f4dcae")], table, { pos: [-2.0, .015, 0], rot: [0, .06, 0] });
+  // spool, pincushion and a button for decoration
+  M(new THREE.CylinderGeometry(.13, .13, .3, 24), toon("#ff6fae"), table, { pos: [2.15, .15, -.85] });
+  [-.16, .16].forEach(y => M(new THREE.CylinderGeometry(.17, .17, .04, 24), toon("#f4dcae"), table, { pos: [2.15, .15 + y, -.85] }));
+  M(new THREE.SphereGeometry(.22, 24, 16), toon("#e5383f"), table, { pos: [2.2, .05, .7], scale: [1, .7, 1] });
+  M(new THREE.CylinderGeometry(.14, .14, .04, 24), toon("#ffd85e"), table, { pos: [2.05, .02, .15] });
+  overlayCv = document.createElement("canvas"); overlayCv.width = 1280; overlayCv.height = 800; overlayCtx = overlayCv.getContext("2d");
+  overlayTex = new THREE.CanvasTexture(overlayCv); overlayTex.colorSpace = THREE.SRGBColorSpace;
+  fabricPlane = M(new THREE.PlaneGeometry(FWW, FHW), toon("#ffffff"), table, { pos: [0, .004, 0], rot: [-Math.PI / 2, 0, 0], outline: false, cast: false, receive: true });
+  M(new THREE.PlaneGeometry(FWW, FHW), basic("#ffffff", { map: overlayTex, transparent: true, depthWrite: false }), table, { pos: [0, .008, 0], rot: [-Math.PI / 2, 0, 0], outline: false, cast: false });
+  // chalk
+  chalk = new THREE.Group(); table.add(chalk); chalk.visible = false;
+  M(new THREE.BoxGeometry(.06, .05, .22), toon("#8fd0f0"), chalk, { pos: [0, .09, -.08], rot: [.6, 0, 0] });
+  // scissors
+  scissors = new THREE.Group(); scissors.scale.setScalar(.75); table.add(scissors); scissors.visible = false;
+  const bladeShape = new THREE.Shape(); bladeShape.moveTo(0, 0); bladeShape.lineTo(.34, .02); bladeShape.lineTo(.34, .045); bladeShape.lineTo(0, .03);
+  scissors.userData.blades = [1, -1].map(s => { const g = new THREE.Group(); scissors.add(g); M(new THREE.ExtrudeGeometry(bladeShape, { depth: .012, bevelEnabled: false }), toon("#dfe4f0"), g, { rot: [Math.PI / 2, 0, 0], pos: [0, .06, 0] }); M(new THREE.TorusGeometry(.07, .022, 10, 24), toon(s > 0 ? "#ff6fae" : "#a98bf0"), g, { pos: [-.1, .06, s * .05], rot: [Math.PI / 2, 0, 0] }); return g; });
+  M(new THREE.CylinderGeometry(.02, .02, .05, 12), toon("#9aa3c4"), scissors, { pos: [0, .07, 0] });
+  marker = M(new THREE.TorusGeometry(.06, .012, 10, 32), basic("#7fe3b4"), table, { rot: [-Math.PI / 2, 0, 0], outline: false, cast: false });
+  marker.visible = false;
+  cutGroup = new THREE.Group(); table.add(cutGroup);
+})();
+
+/* ============================================================
+   Stage 3: the sewing machine
+   ============================================================ */
+const machine = new THREE.Group(); machine.visible = false; scene.add(machine);
+const NEEDLE = new THREE.Vector3(-1.05, .31, .08);
+let needleBar, spool, wheel, garmentPivot = null, garmentMesh = null, garmentCv, garmentCtx, garmentTex, garmentBase;
+function roundBox(w, h, d, r, mat, parent, o) {
+  const s = new THREE.Shape(); const x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+  const g = new THREE.ExtrudeGeometry(s, { depth: d - .08, bevelEnabled: true, bevelSize: .04, bevelThickness: .04, bevelSegments: 3, curveSegments: 8 }); g.translate(0, 0, -(d - .08) / 2);
+  return M(g, mat, parent, o);
+}
+(function buildMachine() {
+  M(new THREE.PlaneGeometry(20, 14), toon("#f2b79a"), machine, { pos: [0, -.02, 0], rot: [-Math.PI / 2, 0, 0], outline: false, cast: false, receive: true });
+  const pink = toon("#ff8fc8"), pinkD = toon("#f06aae"), metal = toon("#d9deea");
+  roundBox(3.2, .26, 1.5, .12, pink, machine, { pos: [0, .13, 0], receive: true });
+  M(new THREE.BoxGeometry(.7, .01, .45), toon("#c9cfde"), machine, { pos: [NEEDLE.x, .303, NEEDLE.z], outline: false, receive: true });
+  roundBox(.66, 1.25, .66, .18, pink, machine, { pos: [1.15, .86, -.15] });
+  roundBox(2.8, .46, .6, .2, pink, machine, { pos: [.05, 1.45, -.15] });
+  roundBox(.62, .74, .62, .16, pinkD, machine, { pos: [-1.1, 1.08, -.05] });
+  const dialT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = "#ff8fc8"; c.fillRect(0, 0, w, h); c.strokeStyle = "#c2306e"; c.lineWidth = 5; c.lineCap = "round"; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; c.save(); c.translate(128 + Math.cos(a) * 86, 128 + Math.sin(a) * 86); c.rotate(a); c.beginPath(); if (i % 3 === 0) { c.moveTo(-14, 0); for (let k = 0; k < 4; k++) c.lineTo(-10 + k * 8, k % 2 ? -6 : 6); } else if (i % 3 === 1) { c.setLineDash([5, 5]); c.moveTo(-16, 0); c.lineTo(16, 0); } else { c.moveTo(-12, -6); c.lineTo(12, 6); c.moveTo(-12, 6); c.lineTo(12, -6); } c.stroke(); c.restore(); } c.fillStyle = "#e0479a"; c.beginPath(); c.arc(128, 128, 36, 0, 7); c.fill(); });
+  M(new THREE.CylinderGeometry(.24, .24, .06, 32), [toon("#e0479a"), toon("#ffffff", { map: dialT }), toon("#e0479a")], machine, { pos: [.35, 1.45, .17], rot: [Math.PI / 2, 0, 0] });
+  wheel = M(new THREE.CylinderGeometry(.28, .28, .12, 32), toon("#ffffff"), machine, { pos: [1.55, 1.3, -.15], rot: [0, 0, Math.PI / 2] });
+  M(new THREE.BoxGeometry(.04, .36, .04), toon("#ff6fae"), wheel, { pos: [0, .0, .2] });
+  needleBar = new THREE.Group(); needleBar.position.set(NEEDLE.x, .74, NEEDLE.z); machine.add(needleBar);
+  M(new THREE.CylinderGeometry(.03, .03, .4, 16), metal, needleBar, { pos: [0, 0, 0] });
+  M(new THREE.CylinderGeometry(.009, .004, .3, 10), toon("#f4f6fb"), needleBar, { pos: [0, -.32, 0], outline: false });
+  M(new THREE.CylinderGeometry(.022, .022, .4, 12), metal, machine, { pos: [NEEDLE.x + .09, .62, NEEDLE.z] });
+  M(new THREE.BoxGeometry(.2, .03, .16), toon("#ff6fae"), machine, { pos: [NEEDLE.x + .09, .43, NEEDLE.z] });
+  spool = new THREE.Group(); spool.position.set(.6, 1.78, -.2); machine.add(spool);
+  M(new THREE.CylinderGeometry(.1, .1, .22, 24), toon("#ff4fa3"), spool, { rot: [Math.PI / 2, 0, 0] });
+  [-.11, .11].forEach(z => M(new THREE.CylinderGeometry(.13, .13, .03, 24), toon("#f4dcae"), spool, { pos: [0, 0, z], rot: [Math.PI / 2, 0, 0] }));
+  const thread = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.6, 1.86, -.2), new THREE.Vector3(-.2, 1.8, .1), new THREE.Vector3(-.95, 1.5, .2), new THREE.Vector3(NEEDLE.x, .9, NEEDLE.z + .02)]), 30, .006, 6);
+  M(thread, toon("#ff4fa3"), machine, { outline: false });
+  M(new THREE.SphereGeometry(.07, 16, 12), basic("#fff6c8"), machine, { pos: [NEEDLE.x - .18, .72, NEEDLE.z + .08], outline: false, cast: false });
+})();
+
+/* ============================================================
+   Stage 4: embroidery hoop (3D stitch practice)
+   ============================================================ */
+const hoop = new THREE.Group(); hoop.visible = false; scene.add(hoop);
+const hoopInner = new THREE.Group(); hoopInner.position.y = 1.2; hoop.add(hoopInner);
+let hoopFront, hoopBack, threadGroup, needle3, holeGroup, ringMark;
+(function buildHoop() {
+  M(new THREE.PlaneGeometry(20, 14), toon("#3b2d6e"), hoop, { pos: [0, 1, -1.2], outline: false, cast: false, receive: true });
+  const linen = canvasTex(512, 512, (c, w, h) => { c.fillStyle = "#fbefe0"; c.fillRect(0, 0, w, h); c.strokeStyle = "rgba(180,140,110,.18)"; c.lineWidth = 1; for (let i = 0; i < w; i += 6) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, h); c.stroke(); c.beginPath(); c.moveTo(0, i); c.lineTo(w, i); c.stroke(); } });
+  hoopFront = M(new THREE.CircleGeometry(1.15, 72), toon("#ffffff", { map: linen }), hoopInner, { pos: [0, 0, .002], outline: false, receive: true });
+  hoopBack = M(new THREE.CircleGeometry(1.15, 72), toon("#efdcc6", { map: linen }), hoopInner, { pos: [0, 0, -.002], rot: [0, Math.PI, 0], outline: false, receive: true });
+  M(new THREE.TorusGeometry(1.17, .05, 16, 96), toon("#d9a86c"), hoopInner);
+  M(new THREE.TorusGeometry(1.24, .045, 16, 96), toon("#c8925a"), hoopInner, { pos: [0, 0, -.03] });
+  M(new THREE.BoxGeometry(.16, .14, .12), toon("#b8b2c8"), hoopInner, { pos: [0, 1.3, -.01] });
+  M(new THREE.CylinderGeometry(.025, .025, .3, 10), toon("#9aa3c4"), hoopInner, { pos: [0, 1.3, -.01], rot: [0, 0, Math.PI / 2] });
+  threadGroup = new THREE.Group(); hoopInner.add(threadGroup);
+  holeGroup = new THREE.Group(); hoopInner.add(holeGroup);
+  needle3 = new THREE.Group(); hoopInner.add(needle3);
+  const shaft = M(new THREE.CylinderGeometry(.013, .005, .62, 12), toon("#e3e7f2"), needle3, { rot: [Math.PI / 2, 0, 0] });
+  M(new THREE.TorusGeometry(.016, .006, 8, 16), toon("#c9cfde"), needle3, { pos: [0, 0, -.31], rot: [0, Math.PI / 2, 0] });
+  shaft.position.z = 0;
+  ringMark = M(new THREE.TorusGeometry(.055, .012, 10, 32), basic("#7fe3b4"), hoopInner, { outline: false, cast: false });
+})();
+
+/* ============================================================
+   Cameras, groups and the render loop
+   ============================================================ */
+const CAMS = {
+  room: { pos: [0, 1.35, 4.9], look: [0, 1.12, 0] },
+  roomClose: { pos: [.25, 1.95, 2.0], look: [0, 1.85, 0] },
+  table: { pos: [.38, 4.55, 1.95], look: [.38, 0, .05] },
+  machine: { pos: [-.35, 3.3, 4.3], look: [-.75, .35, .25] },
+  hoop: { pos: [-.1, 1.5, 4.9], look: [-.65, 1.15, 0] }
+};
+let camGoal = CAMS.room;
+const camPos = new THREE.Vector3(...CAMS.room.pos), camLook = new THREE.Vector3(...CAMS.room.look);
+function aspectFactor() { const a = innerWidth / innerHeight; return a < 1 ? 1.75 / Math.max(a, .5) * .55 + .55 : a < 1.3 ? 1.15 : 1; }
+function goalPos() {
+  const g = camGoal, f = aspectFactor(), a = innerWidth / innerHeight;
+  const look = new THREE.Vector3(...g.look), pos = new THREE.Vector3(...g.pos);
+  const out = { pos: look.clone().add(pos.sub(look).multiplyScalar(f)), look: look.clone() };
+  if (a < 1 && (g === CAMS.room || g === CAMS.roomClose)) { const dy = g === CAMS.room ? -.95 : -.35; out.look.y += dy; out.pos.y += dy; }
+  if (a < 1 && g === CAMS.hoop) { out.look.x += .65; out.pos.x += .65; out.look.y -= .7; out.pos.y -= .7; }
+  if (a < 1 && g === CAMS.table) { out.look.x -= .38; out.pos.x -= .38; out.look.z += .25; out.pos.z += .25; }
+  return out;
+}
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+const tweens = [];
+function tween(dur, fn, done) { tweens.push({ t: 0, dur, fn, done }); }
+let stage = "menu", last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000), T = now / 1000; last = now;
+  const g = goalPos(), k = 1 - Math.pow(.02, dt);
+  camPos.lerp(g.pos, k); camLook.lerp(g.look, k); camera.position.copy(camPos); camera.lookAt(camLook);
+  for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t += dt; const p = clamp(w.t / w.dur, 0, 1); w.fn(p); if (p >= 1) { tweens.splice(i, 1); w.done && w.done(); } }
+  if (room.visible) {
+    if (stage === "menu" && !dragging) dollSpinT += dt * .25;
+    dollSpin = lerp(dollSpin, dollSpinT, 1 - Math.pow(.001, dt)); doll.root.rotation.y = dollSpin;
+    doll.root.position.y = Math.sin(T * 2) * .004;
+    doll.arms.forEach((a, i) => a.rotation.z = (i ? 1 : -1) * (.17 + Math.sin(T * 1.6 + i) * .025));
+    doll.head.rotation.z = Math.sin(T * .9) * .04;
+    const bl = (T % 4.2) < .12 ? .12 : 1; doll.eyes.forEach(e => e.scale.y = bl);
+  }
+  sparkGroup.children.slice().forEach(s => { const u = s.userData; u.age += dt; s.position.addScaledVector(u.v, dt); s.material.opacity = 1 - u.age / u.life; s.scale.setScalar(u.s * (1 + Math.sin(u.age * 12) * .2)); if (u.age > u.life) { s.removeFromParent(); s.material.dispose(); } });
+  if (stage === "trazar" || stage === "cortar") updateWork(dt, T);
+  if (stage === "coser") updateSew(dt, T);
+  if (stage === "puntadas") updateHoop(dt, T);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+/* ============================================================
+   Pointer input
+   ============================================================ */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let dragging = false, dragX = 0;
+function hit(e, objs) { const r = canvas.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(objs, false)[0] || null; }
+canvas.addEventListener("pointerdown", e => {
+  e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  dragging = true; dragX = e.clientX;
+  if (stage === "trazar" || stage === "cortar") workPointer(e, true);
+  if (stage === "puntadas") hoopTap(e);
+});
+canvas.addEventListener("pointermove", e => {
+  if (stage === "trazar" || stage === "cortar") { workHover(e); if (dragging) workPointer(e, false); return; }
+  if (!dragging) return;
+  if (room.visible) { dollSpinT += (e.clientX - dragX) * .012; dragX = e.clientX; }
+});
+["pointerup", "pointercancel"].forEach(t => canvas.addEventListener(t, () => { dragging = false; work.lastP = null; }));
+
+/* ============================================================
+   UI helpers: views, steps, Malí
+   ============================================================ */
+const PANELS = ["v-menu", "p-cat", "p-fab", "b-action", "p-doll", "p-work", "b-next", "pedal", "p-done", "p-stitch", "lbl3d", "v-armario"];
+function showPanels(list) { PANELS.forEach(id => $(id).hidden = !list.includes(id)); }
+function setSteps(n) {
+  $("steps").hidden = n < 0; $("title").hidden = n >= 0 && innerWidth < 900;
+  [...$("steps").children].forEach((li, i) => li.className = i < n ? "ok" : i === n ? "now" : "");
+}
+function updateStars() { const n = Object.keys(stars).filter(k => stars[k]).length; $("stars").innerHTML = `<i>★</i> ${n}`; }
+function setGroups(name) { room.visible = name === "room"; table.visible = name === "table"; machine.visible = name === "machine"; hoop.visible = name === "hoop"; scene.background = new THREE.Color(name === "machine" ? "#f2b79a" : name === "table" ? "#5d4a9a" : name === "hoop" ? "#3b2d6e" : "#2b2050"); }
+
+function go(name) {
+  stage = name; dragging = false;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (["menu", "vestidor", "muneca", "armario", "lista"].includes(name)) setGroups("room");
+  if (name !== "vestidor" && trial && name !== "trazar") { trial = null; dressDoll(false); }
+  if (name === "menu") { showPanels(["v-menu"]); setSteps(-1); camGoal = CAMS.room; say(homeMsg()); }
+  if (name === "vestidor") { showPanels(["p-cat", "p-fab", "b-action"]); setSteps(0); camGoal = CAMS.room; dollSpinT = Math.round(dollSpinT / (Math.PI * 2)) * Math.PI * 2; renderCatalog(); renderFabric(); updateAction();
+    say(trial ? `¿Te gusta ${ART[trial.id]}? Si sí, ¡vamos a coserla!` : `¡Bienvenida al vestidor, ${KID}! Elige una prenda y pruébasela a tu muñeca. Después la coseremos juntas.`); }
+  if (name === "muneca") { showPanels(["p-doll"]); setSteps(-1); camGoal = CAMS.roomClose; dollSpinT = Math.round(dollSpinT / (Math.PI * 2)) * Math.PI * 2; renderDollPanel(); say(`Así es tu muñeca. Puedes cambiarle el color de piel, el pelo, el peinado y los ojos.`); }
+  if (name === "armario") { showPanels(["v-armario"]); setSteps(-1); camGoal = CAMS.room; renderArmario(); say(made.length ? `¡Mira toda la ropa que cosiste, ${KID}! Toca una prenda para ponérsela a tu muñeca.` : `Tu armario está vacío. ¡Ve a "Diseña y cose" y haz tu primera prenda!`); }
+  if (name === "puntadas") { setGroups("hoop"); showPanels(["p-stitch"]); setSteps(-1); camGoal = CAMS.hoop; openStitch(st.key || "recta"); }
+}
+$("b-home").addEventListener("click", () => go("menu"));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+
+/* ---------- Vestidor UI ---------- */
+const TABS = [["arriba", "Arriba", '<path d="M9 3c0 2 1.3 3 3 3s3-1 3-3"/><path d="M9 3L4 6l2 4 2-1v12h8V9l2 1 2-4-5-3"/>'], ["abajo", "Abajo", '<path d="M7 3h10l2 18h-5l-2-12-2 12H5z"/>'], ["vestido", "Vestidos", '<path d="M9 3h6l-1 5 5 13H5l5-13z"/>'], ["zapatos", "Zapatos", '<path d="M3 15c3 0 5-3 6-6l3 2c2 1 5 2 8 3v3H3z"/>'], ["mias", "Mías", '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>']];
+let tab = "arriba", fab = { color: "#ff9fd0", print: "puntos" };
+function renderCatalog() {
+  $("cat-tabs").innerHTML = "";
+  TABS.forEach(([id, name, d]) => { const b = document.createElement("button"); b.type = "button"; b.className = "tab"; b.setAttribute("aria-pressed", id === tab); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${d}</svg>${name}`; b.addEventListener("click", () => { tab = id; renderCatalog(); }); $("cat-tabs").appendChild(b); });
+  const grid = $("cat-grid"); grid.innerHTML = "";
+  if (tab === "mias") {
+    if (!made.length) { grid.innerHTML = `<p class="empty" style="grid-column:1/-1">Aquí aparecerá la ropa que cosas. ¡Elige una prenda en las otras pestañas!</p>`; return; }
+    made.forEach(s => { const on = specKey(outfit[SLOT[s.id]]) === specKey(s); const b = itemBtn(s.id, s, on, "hecha"); b.addEventListener("click", () => toggleWear(s)); grid.appendChild(b); });
+    return;
+  }
+  CAT[tab].forEach(([id]) => { const spec = { id, color: fab.color, print: fab.print }; const b = itemBtn(id, spec, trial && trial.id === id); b.addEventListener("click", () => { trial = spec; dressDoll(true); renderCatalog(); updateAction(); say(pick([`¡${NAME[id]}! Te queda precioso.`, `¡Qué linda ${NAME[id].toLowerCase()}!`, `¡Mira cómo te queda!`]) + " Cámbiale el color y la tela a la derecha. Cuando te guste, ¡vamos a coserla!"); }); grid.appendChild(b); });
+}
+function itemBtn(id, spec, on, tag) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "item"; b.setAttribute("aria-pressed", !!on);
+  const cv = document.createElement("canvas"); cv.width = cv.height = 140; flatIcon(cv, id, spec);
+  b.append(cv, NAME[id]); if (tag) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "¡la hice!"; b.appendChild(t); }
+  return b;
+}
+function toggleWear(s) {
+  const sl = SLOT[s.id];
+  if (specKey(outfit[sl]) === specKey(s)) outfit[sl] = null;
+  else { outfit[sl] = s; if (sl === "vestido") { outfit.arriba = outfit.abajo = null; } if (sl === "arriba" || sl === "abajo") outfit.vestido = null; }
+  store.set("moda3d.outfit", outfit); dressDoll(true);
+  if (stage === "vestidor") renderCatalog(); if (stage === "armario") renderArmario();
+}
+function renderFabric() {
+  const sw = $("sw"); sw.innerHTML = "";
+  COLORS.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", "Color " + c); b.setAttribute("aria-pressed", c === fab.color); b.addEventListener("click", () => { fab.color = c; applyFab(); }); sw.appendChild(b); });
+  const pr = $("pr"); pr.innerHTML = "";
+  PRINTS.forEach(([id, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = "pr"; b.setAttribute("aria-pressed", id === fab.print); const cv = document.createElement("canvas"); cv.width = 84; cv.height = 60; drawPrint(cv.getContext("2d"), id, fab.color, 0, 0, 84, 60, .45); b.append(cv, n); b.addEventListener("click", () => { fab.print = id; applyFab(); }); pr.appendChild(b); });
+}
+function applyFab() { if (trial) { trial = { ...trial, color: fab.color, print: fab.print }; dressDoll(false); } renderFabric(); renderCatalog(); }
+function updateAction() { $("b-action").hidden = !trial; }
+$("b-action").addEventListener("click", () => {
+  if (!trial) return;
+  const job = { ...trial };
+  say(`¡Muy bien! Quítate ${ART[job.id]}… ¡y vamos al taller a hacerla de verdad!`);
+  const sl = SLOT[job.id], meshes = worn[sl] ? worn[sl].meshes : [];
+  meshes.forEach(m => { m.traverse(o => { if (o.material === OUT) o.visible = false; else if (o.material && o.material.isMeshToonMaterial) { o.material = o.material.clone(); o.material.transparent = true; } }); });
+  const base = meshes.map(m => m.position.clone());
+  showPanels([]); sparkle(18);
+  tween(.8, k => meshes.forEach((m, i) => { m.position.y = base[i].y + ease(k) * .9; m.traverse(o => { if (o.material && o.material.transparent && o.material.isMeshToonMaterial) o.material.opacity = 1 - k; }); }), () => { trial = null; dressDoll(false); startJob(job); });
+});
+
+/* ---------- Doll panel ---------- */
+function renderDollPanel() {
+  const sws = (el, list, key) => { el.innerHTML = ""; list.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", c); b.setAttribute("aria-pressed", dollCfg[key] === c); b.addEventListener("click", () => { dollCfg[key] = c; store.set("moda3d.muneca", dollCfg); rebuildDoll(); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.9, 0), .5); }); el.appendChild(b); }); };
+  sws($("d-skin"), SKINS, "skin"); sws($("d-hair"), HAIRS, "hair"); sws($("d-eyes"), EYES, "eyes");
+  $("d-style").innerHTML = "";
+  STYLES.forEach(([id, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = n; b.setAttribute("aria-pressed", dollCfg.style === id); b.addEventListener("click", () => { dollCfg.style = id; store.set("moda3d.muneca", dollCfg); rebuildDoll(); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.9, 0), .5); }); $("d-style").appendChild(b); });
+}
+
+/* ============================================================
+   Workshop: trace and cut
+   ============================================================ */
+const work = { autoT: 0, job: null, pieces: [], idx: 0, phase: "trazar", k: 0, cps: [], strokes: [], lastP: null, auto: false, hover: null, paperMeshes: [], fabricMatW: null };
+function layoutPieces(list) {
+  let s = 2.6;
+  for (let tries = 0; tries < 30; tries++, s *= .94) {
+    let x = 14, y = 14, rowH = 0, ok = true; const out = [];
+    for (const pc of list) {
+      const b = flatBox(pc.pts), w = (b.x1 - b.x0) * s, h = (b.y1 - b.y0) * s;
+      if (x + w > FW - 14) { x = 14; y += rowH + 16; rowH = 0; }
+      if (y + h > FH - 14) { ok = false; break; }
+      out.push({ ...pc, poly: pc.pts.map(([px, py]) => [x + (px - b.x0) * s, y + (py - b.y0) * s]) });
+      x += w + 16; rowH = Math.max(rowH, h);
+    }
+    if (ok) return out;
+  }
+  return list.map(pc => ({ ...pc, poly: pc.pts }));
+}
+function startJob(spec) {
+  work.job = spec; work.idx = 0; work.phase = "trazar"; work.k = 0; work.strokes = []; work.auto = false;
+  work.pieces = layoutPieces(PIECES[spec.id].map(([name, pts, qty]) => ({ name, pts, qty, traced: false, cut: false })));
+  work.pieces.forEach(p => { p.cps = resample(p.poly, 6); });
+  // fabric material and paper patterns
+  const t = fabricTexture(spec.color, spec.print).clone(); t.repeat.set(9, 5.6); t.needsUpdate = true;
+  fabricPlane.material = toon("#ffffff", { map: t }); work.fabricMatW = fabricPlane.material;
+  work.paperMeshes.forEach(m => m.removeFromParent()); work.paperMeshes = [];
+  cutGroup.clear();
+  work.pieces.forEach(p => { const m = pieceMesh(p.poly, basic("#f4e3c4", { transparent: true, opacity: .78, depthWrite: false })); m.position.y = .012; table.add(m); work.paperMeshes.push(m); p.paper = m;
+    p.pins = [p.poly[0], p.poly[Math.floor(p.poly.length / 2)]].map(([x, y]) => { const pin = new THREE.Group(); pin.position.copy(f2w(x, y)); M(new THREE.SphereGeometry(.028, 12, 8), toon(pick(["#ff6fae", "#ffd85e", "#7fe3b4", "#8fd0f0"])), pin, { pos: [0, .05, 0] }); table.add(pin); return pin; }); });
+  setGroups("table"); camGoal = CAMS.table; showPanels(["p-work"]); setSteps(1); stage = "trazar";
+  beginPiece();
+  say(`¡Este es el taller! La tela ya tiene encima los moldes de papel. Con la tiza, sigue la línea punteada alrededor de cada molde, con tu dedo.`);
+}
+function pieceMesh(poly, mat) {
+  const sh = new THREE.Shape(poly.map(([x, y]) => { const w = f2w(x, y); return new THREE.Vector2(w.x, -w.z); }));
+  const g = new THREE.ShapeGeometry(sh); const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) { const wx = pos.getX(i), wz = -pos.getY(i); uv.setXY(i, wx / FWW + .5, 1 - (wz / FHW + .5)); }
+  const m = new THREE.Mesh(g, mat); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m;
+}
+function beginPiece() {
+  const p = work.pieces[work.idx]; work.k = 0; work.strokes = []; work.auto = false;
+  renderPieceList(); drawOverlay();
+  chalk.visible = work.phase === "trazar"; scissors.visible = work.phase === "cortar"; marker.visible = true;
+  const extra = p.qty > 1 ? ` Esta pieza va dos veces: la tela está doblada, ¡así sale doble!` : "";
+  $("w-phase").textContent = work.phase === "trazar" ? "Paso 2 · Trazar con tiza" : "Paso 3 · Cortar con tijera";
+  $("w-say").textContent = (work.phase === "trazar" ? `Traza ${art(p.name)}: sigue la línea punteada empezando en el punto verde.` : `Corta ${art(p.name)}: pasa la tijera por la línea de tiza.`) + extra;
+  if (work.idx > 0 || work.phase === "cortar") say($("w-say").textContent);
+}
+const art = n => (/^(Pierna|Manga|Capucha|Suela|Capellada|Lengüeta|Caña|Falda|Pretina|Espalda|Trasera|Delantera)/.test(n) ? "la " : "el ") + n.toLowerCase();
+function renderPieceList() {
+  const ul = $("w-pieces"); ul.innerHTML = "";
+  work.pieces.forEach((p, i) => {
+    const li = document.createElement("li"); if (i === work.idx) li.className = "now";
+    const cv = document.createElement("canvas"); cv.width = cv.height = 108; const c = cv.getContext("2d"), b = flatBox(p.pts), s = Math.min(88 / (b.x1 - b.x0), 88 / (b.y1 - b.y0));
+    c.setTransform(s, 0, 0, s, 54 - (b.x0 + b.x1) / 2 * s, 54 - (b.y0 + b.y1) / 2 * s);
+    polyPath(c, p.pts); c.save(); c.clip(); drawPrint(c, work.job.print, work.job.color, b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0, .15); c.restore(); c.lineWidth = 2.5 / s; c.strokeStyle = "#3a2658"; c.stroke();
+    const st = p.cut ? "✂️" : p.traced ? "✓" : "";
+    li.innerHTML = `<span></span><span>${p.name}${p.qty > 1 ? " ×2" : ""}<small>${p.cut ? "cortada" : p.traced ? "trazada" : "falta"}</small></span><span class="st">${st}</span>`;
+    li.firstChild.replaceWith(cv); ul.appendChild(li);
+  });
+}
+function drawOverlay() {
+  const c = overlayCtx, K = overlayCv.width / FW; c.clearRect(0, 0, overlayCv.width, overlayCv.height);
+  c.save(); c.scale(K, K); c.lineCap = "round"; c.lineJoin = "round";
+  work.pieces.forEach((p, i) => {
+    if (p.cut) { polyPath(c, p.poly); c.fillStyle = "#f7a8cd"; c.fill(); c.strokeStyle = "rgba(150,40,100,.35)"; c.lineWidth = 1; c.stroke(); return; }
+    if (p.traced || (work.phase === "cortar")) { c.setLineDash([]); c.strokeStyle = "#7fd3ff"; c.lineWidth = 2.6; polyPath(c, p.poly); c.stroke(); }
+    else { c.setLineDash([3.5, 4]); c.strokeStyle = i === work.idx ? "#ffffff" : "rgba(255,255,255,.55)"; c.lineWidth = i === work.idx ? 2.4 : 1.4; polyPath(c, p.poly); c.stroke(); c.setLineDash([]); }
+  });
+  const p = work.pieces[work.idx];
+  if (p && !p.cut) {
+    // what she has done so far on this piece
+    const done = p.cps.slice(0, work.k + 1);
+    if (done.length > 1) { c.strokeStyle = work.phase === "trazar" ? "#2b8cf0" : "#ffffff"; c.lineWidth = work.phase === "trazar" ? 3.4 : 2.2; if (work.phase === "cortar") c.setLineDash([1, 3]); polyPath(c, done, false); c.stroke(); c.setLineDash([]); }
+    // arrows showing which way to go
+    for (let j = work.k + 2; j < Math.min(p.cps.length, work.k + 14); j += 4) { const a = p.cps[j], b = p.cps[Math.min(p.cps.length - 1, j + 1)], an = Math.atan2(b[1] - a[1], b[0] - a[0]); c.save(); c.translate(a[0], a[1]); c.rotate(an); c.fillStyle = "rgba(255,255,255,.9)"; c.beginPath(); c.moveTo(3, 0); c.lineTo(-2, -2.5); c.lineTo(-2, 2.5); c.fill(); c.restore(); }
+  }
+  c.restore(); overlayTex.needsUpdate = true;
+}
+function fabricPt(e) {
+  const h = hit(e, [fabricPlane]); if (!h) return null;
+  return [h.uv.x * FW, (1 - h.uv.y) * FH];
+}
+function workHover(e) { work.hover = fabricPt(e); }
+function workPointer(e, down) {
+  if (work.auto) return;
+  const fp = fabricPt(e); work.hover = fp; if (!fp) return;
+  const p = work.pieces[work.idx]; if (!p) return;
+  const tol = 13;
+  let moved = false;
+  for (let j = work.k + 1; j < Math.min(p.cps.length, work.k + 6); j++) if (Math.hypot(fp[0] - p.cps[j][0], fp[1] - p.cps[j][1]) < tol) { work.k = j; moved = true; }
+  if (down && Math.hypot(fp[0] - p.cps[work.k][0], fp[1] - p.cps[work.k][1]) > tol * 2.5) say(work.phase === "trazar" ? "Empieza en el punto verde y sigue la línea." : "Pon la tijera en el punto verde y sigue la línea de tiza.", false);
+  if (moved) { drawOverlay(); if (work.phase === "cortar") snip(); if (work.k >= p.cps.length - 1) pieceDone(); }
+}
+let snipT = 0;
+function snip() { snipT = .25; tick(.04); }
+function pieceDone() {
+  const p = work.pieces[work.idx];
+  if (work.phase === "trazar") {
+    p.traced = true; const paper = p.paper;
+    tween(.5, k => { paper.material.opacity = .78 * (1 - k); paper.position.y = .012 + k * .2; }, () => { paper.removeFromParent(); });
+    p.pins.forEach(pin => pin.removeFromParent());
+    say(pick([`¡Muy bien trazado, ${KID}!`, "¡Perfecto! Línea de tiza lista.", "¡Qué buena línea!"]), false);
+  } else {
+    p.cut = true;
+    const m = pieceMesh(p.poly, work.fabricMatW); m.castShadow = true; cutGroup.add(m);
+    const ol = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p.poly.map(([x, y]) => { const w = f2w(x, y); return new THREE.Vector3(w.x, -w.z, 0); })), new THREE.LineBasicMaterial({ color: "#3a2658" })); m.add(ol);
+    tween(.7, k => { m.position.y = .01 + Math.sin(k * Math.PI) * .25 + k * .05; m.rotation.z = k * .12 * (work.idx % 2 ? 1 : -1); });
+    sparkle(10, f2w(...p.cps[0]).add(new THREE.Vector3(0, .2, 0)), .4);
+    say(pick(["¡Zas! Pieza cortada.", "¡Qué bien cortada!", `¡Eres una gran costurera, ${KID}!`]), false);
+  }
+  const next = work.pieces.findIndex(q => work.phase === "trazar" ? !q.traced : !q.cut);
+  setTimeout(() => {
+    if (next >= 0) { work.idx = next; beginPiece(); return; }
+    if (work.phase === "trazar") { work.phase = "cortar"; stage = "cortar"; setSteps(2); work.idx = 0; beginPiece(); say(`¡Todo trazado! Ahora cortamos. Con unas tijeras de verdad, siempre pide ayuda a un adulto.`); }
+    else { marker.visible = false; scissors.visible = false; chalk.visible = false; renderPieceList(); drawOverlay(); $("w-phase").textContent = "¡Piezas listas!"; $("w-say").textContent = "Ya cortaste todas las piezas. Ahora las unimos con la máquina de coser."; showPanels(["p-work", "b-next"]); say("¡Todas las piezas están cortadas! Ahora vamos a la máquina de coser para unirlas."); }
+  }, 500);
+}
+$("b-help").addEventListener("click", () => { if (stage !== "trazar" && stage !== "cortar") return; work.auto = true; say(work.phase === "trazar" ? "¡Te ayudo! Mira cómo sigo la línea." : "¡Te ayudo! Mira cómo corto por la línea.", false); });
+$("b-next").addEventListener("click", () => startSewing());
+function updateWork(dt, T) {
+  const p = work.pieces[work.idx];
+  if (p && work.auto && !p[work.phase === "trazar" ? "traced" : "cut"]) {
+    work.autoT = (work.autoT || 0) + dt * 18;
+    while (work.autoT >= 1 && work.k < p.cps.length - 1) { work.autoT -= 1; work.k++; if (work.phase === "cortar") snip(); }
+    drawOverlay(); if (work.k >= p.cps.length - 1) { work.auto = false; pieceDone(); }
+    work.hover = p.cps[work.k];
+  }
+  if (p && marker.visible) { const c = p.cps[Math.min(work.k, p.cps.length - 1)], w = f2w(...c); marker.position.set(w.x, .03, w.z); const s = 1 + Math.sin(T * 6) * .2; marker.scale.set(s, s, s); }
+  const tool = work.phase === "trazar" ? chalk : scissors;
+  if (work.hover) { const w = f2w(...work.hover); tool.position.lerp(new THREE.Vector3(w.x, 0, w.z), 1 - Math.pow(.0005, dt)); }
+  if (p && tool === scissors) {
+    const a = p.cps[Math.min(work.k, p.cps.length - 1)], b = p.cps[Math.min(work.k + 1, p.cps.length - 1)];
+    const ang = Math.atan2(-(b[1] - a[1]), b[0] - a[0]); scissors.rotation.y = lerp(scissors.rotation.y, ang, .2);
+    snipT = Math.max(0, snipT - dt); const open = .25 * Math.abs(Math.sin(T * 18)) * (snipT > 0 ? 1 : .2);
+    scissors.userData.blades.forEach((g, i) => g.rotation.y = (i ? -1 : 1) * open);
+  }
+}
+
+/* ============================================================
+   Sewing machine
+   ============================================================ */
+const sew = { seams: [], si: 0, d: 0, cur: [0, 0], theta: 0, pressing: false, phase: 0, sc: .016, stitched: [], lastStitch: 0, done: false };
+function startSewing() {
+  const id = work.job.id, f = FL[id]; setGroups("machine"); camGoal = CAMS.machine; stage = "coser"; setSteps(3);
+  showPanels(["p-work", "pedal"]); $("w-pieces").innerHTML = ""; $("b-help").hidden = true;
+  sew.seams = f.seams.map(([name, pts]) => ({ name, pts, len: polyLen(pts) })); sew.si = 0; sew.d = 0; sew.done = false; sew.stitched = sew.seams.map(() => 0);
+  const b = flatBox(f.o); const W = 900, H = Math.round(900 * (b.y1 - b.y0 + 12) / (b.x1 - b.x0 + 12));
+  garmentCv = document.createElement("canvas"); garmentCv.width = W; garmentCv.height = H; garmentCtx = garmentCv.getContext("2d");
+  garmentBase = document.createElement("canvas"); garmentBase.width = W; garmentBase.height = H;
+  const s = W / (b.x1 - b.x0 + 12), bc = garmentBase.getContext("2d"); bc.setTransform(s, 0, 0, s, -(b.x0 - 6) * s, -(b.y0 - 6) * s); drawFlat(bc, id, work.job, s);
+  sew.flat = { b, s, W, H };
+  garmentTex = new THREE.CanvasTexture(garmentCv); garmentTex.colorSpace = THREE.SRGBColorSpace;
+  if (garmentPivot) garmentPivot.removeFromParent();
+  garmentPivot = new THREE.Group(); machine.add(garmentPivot);
+  const sc = 1.15 / Math.max(b.x1 - b.x0, (b.y1 - b.y0) * .75); sew.sc = sc;
+  const geo = new THREE.PlaneGeometry((b.x1 - b.x0 + 12) * sc, (b.y1 - b.y0 + 12) * sc);
+  garmentMesh = new THREE.Mesh(geo, toon("#ffffff", { map: garmentTex, transparent: true, alphaTest: .5, side: THREE.DoubleSide }));
+  garmentMesh.rotation.x = -Math.PI / 2; garmentMesh.castShadow = true;
+  garmentMesh.position.set(((b.x0 + b.x1) / 2) * sc, 0, ((b.y0 + b.y1) / 2) * sc); garmentPivot.add(garmentMesh);
+  sew.cur = sew.seams[0].pts[0].slice(); sew.theta = seamTheta(0, 0);
+  drawGarment(); seamIntro();
+  say(`¡Esta es la máquina de coser! Pisa el pedal y mantenlo presionado: la máquina cose sola por la línea. Tus dedos, siempre lejos de la aguja.`);
+}
+function seamTheta(si, d) { const { dir } = pointAt(sew.seams[si].pts, d); return Math.atan2(-dir[0], dir[1]); }
+function seamIntro() { const s = sew.seams[sew.si]; $("w-phase").textContent = `Paso 4 · Coser (${sew.si + 1} de ${sew.seams.length})`; $("w-say").textContent = `Vamos a coser ${s.name}. Pisa el pedal.`; }
+function drawGarment() {
+  const c = garmentCtx, { b, s, W, H } = sew.flat; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.drawImage(garmentBase, 0, 0);
+  c.setTransform(s, 0, 0, s, -(b.x0 - 6) * s, -(b.y0 - 6) * s); c.lineCap = "round";
+  const thread = lum(work.job.color) > .6 ? "#c2306e" : "#ffffff";
+  sew.seams.forEach((sm, i) => {
+    if (sew.stitched[i] < sm.len) { c.setLineDash([1.5, 2.5]); c.strokeStyle = "rgba(255,255,255,.95)"; c.lineWidth = 2.2 / s * 2; polyPath(c, sm.pts, false); c.stroke(); c.setLineDash([]); }
+    const n = Math.floor(sew.stitched[i] / 3);
+    c.strokeStyle = thread; c.lineWidth = 1.3;
+    for (let k = 0; k < n; k++) { const a = pointAt(sm.pts, k * 3).p, z = pointAt(sm.pts, k * 3 + 2).p; c.beginPath(); c.moveTo(...a); c.lineTo(...z); c.stroke(); }
+  });
+  garmentTex.needsUpdate = true;
+}
+function placeGarment() {
+  const cs = Math.cos(sew.theta), sn = Math.sin(sew.theta), sc = sew.sc, x = sew.cur[0] * sc, z = sew.cur[1] * sc;
+  garmentPivot.rotation.y = sew.theta;
+  garmentPivot.position.set(NEEDLE.x - (x * cs + z * sn), NEEDLE.y + .006, NEEDLE.z - (-x * sn + z * cs));
+}
+let audio = null;
+function tick(vol = .06) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain(); o.type = "square"; o.frequency.value = 180 + Math.random() * 40;
+    g.gain.setValueAtTime(vol, audio.currentTime); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .05);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .06);
+  } catch (e) {}
+}
+function updateSew(dt, T) {
+  if (!garmentPivot || sew.done) { placeGarment && garmentPivot && placeGarment(); return; }
+  const sm = sew.seams[sew.si];
+  const start = sm.pts[0], atStart = sew.d === 0 && Math.hypot(sew.cur[0] - start[0], sew.cur[1] - start[1]) > .3;
+  if (atStart) { // glide to the start of the next seam
+    sew.cur[0] = lerp(sew.cur[0], start[0], 1 - Math.pow(.004, dt)); sew.cur[1] = lerp(sew.cur[1], start[1], 1 - Math.pow(.004, dt));
+    const th = seamTheta(sew.si, 0); let dth = th - sew.theta; while (dth > Math.PI) dth -= Math.PI * 2; while (dth < -Math.PI) dth += Math.PI * 2; sew.theta += dth * (1 - Math.pow(.004, dt));
+  } else if (sew.pressing) {
+    sew.d = Math.min(sm.len, sew.d + dt * 16); sew.stitched[sew.si] = sew.d;
+    const pa = pointAt(sm.pts, sew.d); sew.cur = pa.p.slice();
+    const th = Math.atan2(-pa.dir[0], pa.dir[1]); let dth = th - sew.theta; while (dth > Math.PI) dth -= Math.PI * 2; while (dth < -Math.PI) dth += Math.PI * 2; sew.theta += dth * (1 - Math.pow(.01, dt));
+    sew.phase += dt * 22; if (Math.floor(sew.d / 3) !== sew.lastStitch) { sew.lastStitch = Math.floor(sew.d / 3); tick(); drawGarment(); }
+    spool.rotation.z -= dt * 8; wheel.rotation.x += dt * 10;
+    if (sew.d >= sm.len) {
+      drawGarment(); sew.pressing = false; $("pedal").classList.remove("down");
+      if (sew.si < sew.seams.length - 1) { sew.si++; sew.d = 0; seamIntro(); say(pick(["¡Costura lista!", "¡Muy bien!", "¡Qué derechita!"]) + ` Ahora ${sew.seams[sew.si].name}.`, false); }
+      else { sew.done = true; finishGarment(); }
+    }
+  }
+  needleBar.position.y = .74 + (sew.pressing ? Math.sin(sew.phase) * .09 : .08);
+  placeGarment();
+}
+const pedal = $("pedal");
+const press = v => { if (stage !== "coser" || sew.done) return; sew.pressing = v; pedal.classList.toggle("down", v); };
+pedal.addEventListener("pointerdown", e => { e.preventDefault(); try { pedal.setPointerCapture(e.pointerId); } catch (err) {} press(true); });
+["pointerup", "pointercancel", "pointerleave"].forEach(t => pedal.addEventListener(t, () => press(false)));
+addEventListener("keydown", e => { if (e.code === "Space" && stage === "coser") { e.preventDefault(); press(true); } });
+addEventListener("keyup", e => { if (e.code === "Space") press(false); });
+
+function finishGarment() {
+  const spec = work.job; $("w-say").textContent = "¡Prenda terminada!"; showPanels(["p-work"]);
+  say(`¡Terminaste ${ART[spec.id]}! Vamos a ponérsela a tu muñeca.`);
+  setTimeout(() => {
+    if (!made.some(m => specKey(m) === specKey(spec))) made.unshift(spec); store.set("moda3d.hechas", made.slice(0, 60));
+    const sl = SLOT[spec.id]; outfit[sl] = spec; if (sl === "vestido") outfit.arriba = outfit.abajo = null; if (sl === "arriba" || sl === "abajo") outfit.vestido = null;
+    store.set("moda3d.outfit", outfit);
+    const first = !stars["hecho-" + spec.id]; stars["hecho-" + spec.id] = true; store.set("moda3d.estrellas", stars); updateStars();
+    setGroups("room"); camGoal = CAMS.room; stage = "lista"; setSteps(4); dollSpinT = Math.round(dollSpinT / (Math.PI * 2)) * Math.PI * 2;
+    dressDoll(true); sparkle(40); confetti();
+    $("d-text").textContent = `Hiciste ${ART[spec.id]}: trazaste ${work.pieces.length === 1 ? "la pieza" : `las ${work.pieces.length} piezas`}, las cortaste y cosiste ${sew.seams.length} costuras.` + (first ? " ¡Ganaste una estrella!" : "");
+    showPanels(["p-done"]);
+    say(pick([`¡Lo lograste, ${KID}! Te queda hermosa y la hiciste tú.`, `¡Bravo, ${KID}! Eres una diseñadora de verdad.`, `¡Increíble, ${KID}! Mira lo bonita que quedó.`]));
+  }, 900);
+}
+$("b-again").addEventListener("click", () => { $("b-help").hidden = false; go("vestidor"); });
+$("b-photo").addEventListener("click", () => {
+  renderer.render(scene, camera);
+  const src = renderer.domElement, c = document.createElement("canvas"), s = Math.min(1, 900 / src.width); c.width = Math.round(src.width * s); c.height = Math.round(src.height * s);
+  c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  let data; try { data = c.toDataURL("image/jpeg", .82); } catch (e) { toast("No se pudo tomar la foto"); return; }
+  const list = store.get("moda3d.fotos", []); list.unshift({ data, at: Date.now() }); while (list.length > 30) list.pop();
+  while (!store.set("moda3d.fotos", list) && list.length > 1) list.pop();
+  flash(); toast("¡Foto guardada en tu armario!"); say("¡Clic! ¡Qué foto tan bonita!", false);
+});
+function flash() { const d = document.createElement("div"); d.style.cssText = "position:fixed;inset:0;background:#fff;z-index:80;opacity:.9;transition:opacity .5s;pointer-events:none"; document.body.appendChild(d); requestAnimationFrame(() => { d.style.opacity = "0"; }); setTimeout(() => d.remove(), 600); }
+
+/* ============================================================
+   Armario
+   ============================================================ */
+function renderArmario() {
+  const g = $("arm-made"); g.innerHTML = "";
+  if (!made.length) g.innerHTML = `<p class="empty" style="grid-column:1/-1">Todavía no hay ropa. ¡Cose tu primera prenda!</p>`;
+  made.forEach(s => { const on = specKey(outfit[SLOT[s.id]]) === specKey(s); const b = itemBtn(s.id, s, on, true); b.addEventListener("click", () => toggleWear(s)); g.appendChild(b); });
+  const ph = $("arm-photos"), list = store.get("moda3d.fotos", []); ph.innerHTML = "";
+  if (!list.length) ph.innerHTML = `<p class="empty">Cuando termines una prenda, toca "Tomar foto".</p>`;
+  list.forEach((it, i) => { const f = document.createElement("figure"); f.innerHTML = `<img alt="Foto de la muñeca" src="${it.data}"><button class="btn" type="button">Borrar</button>`;
+    f.querySelector("img").addEventListener("click", () => { $("viewer-img").src = it.data; $("viewer").hidden = false; });
+    const b = f.querySelector("button"); let armed = false; b.addEventListener("click", () => { if (!armed) { armed = true; b.textContent = "¿Seguro?"; setTimeout(() => { armed = false; b.textContent = "Borrar"; }, 3000); return; } const l = store.get("moda3d.fotos", []); l.splice(i, 1); store.set("moda3d.fotos", l); renderArmario(); });
+    ph.appendChild(f); });
+}
+$("viewer").addEventListener("click", () => $("viewer").hidden = true);
+
+/* ============================================================
+   Stitch practice in the hoop
+   ============================================================ */
+const STITCHES = {
+  recta: { title: "Puntada recta", color: "#e5383f", intro: "Sube y baja, sube y baja, como un delfín que salta en el agua.",
+    real: ["Enhebra la aguja y haz un nudo al final del hilo.", "Sube la aguja desde atrás de la tela.", "Bájala un poquito más adelante.", "Deja un espacio igual y vuelve a subir.", "Al terminar, haz un nudo por detrás."],
+    seq() { const pts = []; for (let i = 0; i < 12; i++) pts.push([-.88 + i * .16, Math.sin(i / 11 * Math.PI * 2) * .22]); return pts.map((p, i) => ({ p, dir: i % 2 ? "down" : "up" })); } },
+  pespunte: { title: "Pespunte", color: "#2b8cf0", intro: "Un pasito atrás por delante, dos adelante por detrás. ¡Queda una línea sin espacios!",
+    real: ["Sube la aguja un pasito adelante del comienzo.", "Bájala hacia atrás, al comienzo.", "Por detrás, avanza dos pasitos y sube.", "Baja donde terminó la puntada anterior.", "Repite y termina con un nudo."],
+    seq() { const pts = []; for (let i = 0; i < 10; i++) pts.push([-.8 + i * .178, -Math.sin(i / 9 * Math.PI) * .2]); const s = [{ p: pts[1], dir: "up" }, { p: pts[0], dir: "down" }]; for (let i = 2; i < 10; i++) s.push({ p: pts[i], dir: "up" }, { p: pts[i - 1], dir: "down" }); return s; } },
+  cruz: { title: "Punto de cruz", color: "#11a37f", intro: "Primero todas las rayitas de ida, y después las de vuelta. ¡Así se forman las X!",
+    real: ["Usa tela con cuadritos para que sea fácil.", "Sube abajo a la izquierda y baja arriba a la derecha.", "Haz toda la fila de rayitas.", "De vuelta, cruza cada rayita con otra.", "Todas las X se cruzan hacia el mismo lado."],
+    seq() { const x = i => -.66 + i * .22, T = .16, B = -.16, s = []; for (let i = 0; i < 6; i++) s.push({ p: [x(i), B], dir: "up" }, { p: [x(i + 1), T], dir: "down" }); for (let i = 5; i >= 0; i--) s.push({ p: [x(i + 1), B], dir: "up" }, { p: [x(i), T], dir: "down" }); return s; } },
+  boton: { title: "Pegar un botón", color: "#e5383f", intro: "Cosemos una X por los cuatro agujeros del botón. ¡Tres vueltas para que quede fuerte!", button: true,
+    real: ["Marca dónde va el botón.", "Sube por un agujero.", "Baja por el agujero de la esquina contraria.", "Sube y baja por los otros dos: ¡una X!", "Repite 3 veces y haz un nudo por detrás."],
+    seq() { const o = .09, TL = [-o, o], TR = [o, o], BR = [o, -o], BL = [-o, -o], s = []; for (let r = 0; r < 3; r++) s.push({ p: TL, dir: "up" }, { p: BR, dir: "down" }, { p: TR, dir: "up" }, { p: BL, dir: "down" }); return s; } }
+};
+const st = { key: null, seq: [], k: 0, flip: false, flipA: 0, anim: null, demo: 0, button: null };
+function openStitch(key) {
+  st.key = key; const S = STITCHES[key]; st.seq = S.seq(); st.k = 0; st.flip = false; clearTimeout(st.demo); st.anim = null;
+  threadGroup.clear(); holeGroup.clear(); if (st.button) { st.button.removeFromParent(); st.button = null; }
+  if (S.button) { st.button = new THREE.Group(); hoopInner.add(st.button); M(new THREE.CylinderGeometry(.2, .2, .05, 40), toon("#ffd85e"), st.button, { rot: [Math.PI / 2, 0, 0], pos: [0, 0, .03] }); [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(([a, b]) => M(new THREE.CylinderGeometry(.022, .022, .06, 12), basic("#3a2658"), st.button, { rot: [Math.PI / 2, 0, 0], pos: [a * .09, b * .09, .035], outline: false })); }
+  const seen = new Set(); st.seq.forEach(s => { const id = s.p.join(); if (seen.has(id)) return; seen.add(id); [1, -1].forEach(side => M(new THREE.CircleGeometry(.016, 12), basic("#7a6a5a"), holeGroup, { pos: [s.p[0], s.p[1], side * .004], rot: [0, side > 0 ? 0 : Math.PI, 0], outline: false, cast: false })); });
+  $("st-list").innerHTML = "";
+  Object.entries(STITCHES).forEach(([k, s]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = s.title; b.setAttribute("aria-pressed", k === key); b.addEventListener("click", () => openStitch(k)); $("st-list").appendChild(b); });
+  $("st-real").innerHTML = S.real.map(r => `<li>${r}</li>`).join(""); $("st-real-box").open = false;
+  $("st-flip").textContent = "Ver el revés";
+  needle3.position.set(st.seq[0].p[0] + .15, st.seq[0].p[1] - .2, -.35);
+  stUI(); say(`¡Vamos a practicar: ${S.title.toLowerCase()}! ${S.intro} Toca el punto que brilla.`);
+}
+function stUI() {
+  const n = st.seq.length, t = st.seq[st.k];
+  $("st-count").textContent = `Toque ${Math.min(st.k + 1, n)} de ${n}`;
+  $("st-say").textContent = st.k >= n ? "¡Terminaste la puntada!" : st.k === 0 ? "La aguja empieza por detrás: toca el punto para que SUBA." : t.dir === "up" ? "Ahora la aguja SUBE por el punto verde." : "Ahora la aguja BAJA por el punto naranja.";
+}
+function threadSeg(a, b, front) {
+  const z = front ? .014 : -.014, mid = new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z * 1.8);
+  const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0], a[1], z * .4), mid, new THREE.Vector3(b[0], b[1], z * .4));
+  M(new THREE.TubeGeometry(curve, 12, .012, 8), toon(STITCHES[st.key].color), threadGroup, { outline: front });
+}
+function hoopLocal(e) {
+  const h = hit(e, [hoopFront, hoopBack]); if (!h) return null;
+  const v = hoopInner.worldToLocal(h.point.clone()); return [v.x, v.y];
+}
+function hoopTap(e) {
+  if (st.anim || st.k >= st.seq.length) return;
+  const p = hoopLocal(e); if (!p) return;
+  const t = st.seq[st.k];
+  if (Math.hypot(p[0] - t.p[0], p[1] - t.p[1]) < .085) stitchStep();
+  else if (st.seq.some(s => Math.hypot(p[0] - s.p[0], p[1] - s.p[1]) < .06)) say(pick(["¡Casi! Busca el punto que brilla.", `Ese no, ${KID}. El que brilla es el siguiente.`]), false);
+}
+function stitchStep() {
+  const t = st.seq[st.k], from = needle3.position.clone(), up = t.dir === "up";
+  const z0 = up ? -.4 : .45, z1 = up ? .45 : -.4;
+  st.anim = { t: 0, from, to: new THREE.Vector3(t.p[0], t.p[1], z0), z0, z1, p: t.p };
+  tick(.04);
+}
+function updateHoop(dt, T) {
+  st.flipA = lerp(st.flipA, st.flip ? Math.PI : 0, 1 - Math.pow(.01, dt)); hoopInner.rotation.y = st.flipA + Math.sin(T * .6) * .05;
+  const t = st.seq[st.k];
+  if (t) { ringMark.visible = true; ringMark.position.set(t.p[0], t.p[1], (st.flipA > Math.PI / 2 ? -1 : 1) * .02); ringMark.material.color.set(t.dir === "up" ? "#7fe3b4" : "#ffa14a"); const s = 1 + Math.sin(T * 6) * .18; ringMark.scale.set(s, s, s); }
+  else ringMark.visible = false;
+  if (st.anim) {
+    const a = st.anim; a.t += dt / .55; const k = clamp(a.t, 0, 1);
+    if (k < .4) { const q = ease(k / .4); needle3.position.lerpVectors(a.from, a.to, q); }
+    else { const q = ease((k - .4) / .6); needle3.position.set(a.p[0], a.p[1], lerp(a.z0, a.z1, q)); }
+    if (k >= 1) {
+      st.anim = null; st.k++;
+      const S = st.seq, j = st.k - 1;
+      if (j >= 1) threadSeg(S[j - 1].p, S[j].p, S[j - 1].dir === "up");
+      stUI();
+      if (st.k >= S.length) { const first = !stars["p-" + st.key]; stars["p-" + st.key] = true; store.set("moda3d.estrellas", stars); updateStars(); confetti(); $("st-real-box").open = true; say(`¡Aprendiste ${STITCHES[st.key].title.toLowerCase()}, ${KID}!` + (first ? " ¡Ganaste una estrella!" : "") + " Abajo te cuento cómo coserla de verdad.", true); }
+      else if (st.k === 2 && st.key === "pespunte") say("¿Viste? En el pespunte la aguja vuelve hacia atrás por delante.", false);
+    }
+  } else if (st.k < st.seq.length) {
+    // the needle waits on the side where it is
+    const p = needle3.position; p.z = lerp(p.z, st.k % 2 === 0 ? -.4 : .45, .05);
+  }
+  needle3.rotation.x = 0;
+  // label above the next hole
+  const lab = $("lbl3d");
+  if (t && !st.anim) { const v = hoopInner.localToWorld(new THREE.Vector3(t.p[0], t.p[1] + .11, 0)).project(camera); lab.hidden = false; lab.textContent = t.dir === "up" ? "SUBE ↑" : "BAJA ↓"; lab.className = "lbl3d" + (t.dir === "up" ? "" : " down"); lab.style.left = ((v.x + 1) / 2 * innerWidth) + "px"; lab.style.top = ((1 - v.y) / 2 * innerHeight) + "px"; }
+  else lab.hidden = true;
+}
+$("st-flip").addEventListener("click", () => { st.flip = !st.flip; $("st-flip").textContent = st.flip ? "Ver el derecho" : "Ver el revés"; if (st.flip) say("Así se ve por detrás. ¡Por aquí viaja la aguja escondida!", false); });
+$("st-reset").addEventListener("click", () => openStitch(st.key));
+$("st-demo").addEventListener("click", () => {
+  openStitch(st.key); say("¡Mira cómo lo hago yo! Fíjate en el orden de sube y baja.", false);
+  const run = () => { if (stage !== "puntadas") return; if (st.k >= st.seq.length) { setTimeout(() => { if (stage === "puntadas") { openStitch(st.key); say("¡Ahora tú! Toca el punto que brilla.", false); } }, 1500); return; } if (!st.anim) stitchStep(); st.demo = setTimeout(run, 650); };
+  st.demo = setTimeout(run, 700);
+});
+
+/* ============================================================
+   Malí, confetti, toast
+   ============================================================ */
+const tFace = $("tutor-face"), tBubble = $("tutor-bubble"), tText = $("tutor-text");
+const tutor = { last: "", hideT: 0, talkT: 0 };
+function talkFor(ms) { tFace.classList.add("talking"); clearTimeout(tutor.talkT); tutor.talkT = setTimeout(() => tFace.classList.remove("talking"), ms); }
+function speakOut(text) {
+  if (!("speechSynthesis" in window)) { talkFor(Math.min(4500, text.length * 55)); return; }
+  try {
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "es-ES"; u.rate = .95; u.pitch = 1.25;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("es")); if (v) u.voice = v;
+    u.onstart = () => { clearTimeout(tutor.talkT); tFace.classList.add("talking"); }; u.onend = u.onerror = () => tFace.classList.remove("talking");
+    speechSynthesis.speak(u); talkFor(Math.min(9000, text.length * 75));
+  } catch (e) { talkFor(3000); }
+}
+function say(text, speakIt) {
+  tutor.last = text; tText.textContent = text; tBubble.hidden = false;
+  tBubble.classList.remove("pop"); void tBubble.offsetWidth; tBubble.classList.add("pop");
+  clearTimeout(tutor.hideT); tutor.hideT = setTimeout(() => { tBubble.hidden = true; }, Math.max(10000, text.length * 95));
+  if (speakIt === undefined ? $("autovoz").checked : speakIt) speakOut(text); else talkFor(Math.min(4000, text.length * 50));
+}
+function homeMsg() {
+  const h = new Date().getHours(), hi = h < 12 ? "¡Buenos días" : h < 19 ? "¡Buenas tardes" : "¡Buenas noches";
+  return made.length ? `${hi}, ${KID}! Ya cosiste ${made.length} ${made.length === 1 ? "prenda" : "prendas"}. ¿Hacemos otra?` : `${hi}, ${KID}! Bienvenida a tu atelier. Toca "Diseña y cose" para elegir tu primera prenda.`;
+}
+tFace.addEventListener("click", () => { if (tBubble.hidden && tutor.last) say(tutor.last, true); else speakOut(tutor.last); });
+$("tutor-say").addEventListener("click", () => speakOut(tutor.last));
+$("tutor-hide").addEventListener("click", () => { tBubble.hidden = true; try { speechSynthesis.cancel(); } catch (e) {} tFace.classList.remove("talking"); });
+$("autovoz").checked = store.get("moda3d.voz", false);
+$("autovoz").addEventListener("change", e => { store.set("moda3d.voz", e.target.checked); if (e.target.checked) speakOut(tutor.last); });
+let toastT = 0;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2200); }
+function confetti() {
+  if (reduceMotion) return;
+  const c = $("confetti"); c.hidden = false; c.width = innerWidth; c.height = innerHeight;
+  const x = c.getContext("2d"), cols = ["#ff9fd0", "#c9b3ec", "#7fe3b4", "#ffd85e", "#8fd0f0", "#ff6fae"];
+  const parts = Array.from({ length: 150 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 15, vy: -Math.random() * 12 - 4, s: 6 + Math.random() * 8, c: pick(cols), r: Math.random() * 6 }));
+  const t0 = performance.now();
+  const step = now => { x.clearRect(0, 0, c.width, c.height); for (const p of parts) { p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .1; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore(); } if (now - t0 < 2400) requestAnimationFrame(step); else c.hidden = true; };
+  requestAnimationFrame(step);
+}
+
+/* start */
+updateStars();
+go("menu");
+requestAnimationFrame(loop);
+window.__app = { go, startJob, finishPiece() { const p = work.pieces[work.idx]; work.k = p.cps.length - 1; drawOverlay(); pieceDone(); }, lastSeam() { sew.si = sew.seams.length - 1; sew.d = 0; seamIntro(); }, get work() { return work; }, get sew() { return sew; }, get st() { return st; }, get trial() { return trial; }, set trial(v) { trial = v; } };
+
+</script>
+</body>
+</html>

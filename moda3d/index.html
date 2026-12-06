@@ -913,7 +913,7 @@ const room = new THREE.Group(); scene.add(room);
 function canvasTex(w, h, draw, rep) { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d"), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; }
 (function buildRoom() {
   const wallT = canvasTex(512, 512, (c, w, h) => {
-    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#c7a6f2"); g.addColorStop(1, "#f3b9d8"); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#9d79dc"); g.addColorStop(1, "#d98bbd"); c.fillStyle = g; c.fillRect(0, 0, w, h);
     c.fillStyle = "rgba(255,255,255,.28)"; const R = rng(4); for (let i = 0; i < 26; i++) { const x = R() * w, y = R() * h * .8; R() > .5 ? starPath(c, x, y, 8 + R() * 8) : heartPath(c, x, y, 6 + R() * 5); c.fill(); }
   });
   M(new THREE.PlaneGeometry(14, 7), toon("#ffffff", { map: wallT }), room, { pos: [0, 3.2, -2.6], outline: false, cast: false, receive: true });
@@ -1069,6 +1069,12 @@ function fitGarment(build) {
   return out;
 }
 let vrmState = "idle";
+const skinMats = [];
+const VSKINS = ["#f6dccb", "#f0cdb4", "#e8b896", "#d9a07a", "#c08560", "#9a6442", "#74462c", "#4f2f1f"];
+function tintSkin(hex) {
+  const c = new THREE.Color(hex), sh = c.clone().multiplyScalar(.8);
+  skinMats.forEach(m => { if (m.color) m.color.copy(c); if (m.shadeColorFactor) m.shadeColorFactor.copy(sh); if (/Outline/.test(m.name) && m.outlineColorFactor) m.outlineColorFactor.copy(c.clone().multiplyScalar(.5)); });
+}
 async function loadVRMDoll() {
   if (vrmState !== "idle") return; vrmState = "loading";
   try {
@@ -1084,6 +1090,8 @@ async function loadVRMDoll() {
     N("leftUpperArm").rotation.z = .17 - Math.PI / 2; N("rightUpperArm").rotation.z = Math.PI / 2 - .17;
     ["Index", "Middle", "Ring", "Little"].forEach(f => ["Proximal", "Intermediate"].forEach(j => { const l = N("left" + f + j), r = N("right" + f + j); if (l) l.rotation.z = -.18; if (r) r.rotation.z = .18; }));
     vrm.expressionManager.setValue("happy", .35); vrm.update(0);
+    vrm.scene.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (/SKIN/.test(m.name || "")) skinMats.push(m); }); });
+    tintSkin(store.get("moda3d.piel", VSKINS[2]));
     const R = { root: new THREE.Group(), arms: [], legs: [], eyes: [], lids: [], head: new THREE.Group(), vrm, N };
     R.root.add(holder);
     const rot = doll.root.rotation.y; doll.root.removeFromParent(); doll = R; doll.root.rotation.y = rot; room.add(doll.root);
@@ -1368,7 +1376,11 @@ $("b-action").addEventListener("click", () => {
 
 /* ---------- Doll panel ---------- */
 function renderDollPanel() {
-  if (doll.vrm) { $("p-doll").innerHTML = `<div class="lbl">Tu muñeca</div><p class="say">¡Esta es Malí! La diseñaste tú en VRoid Studio.</p><p class="tip" style="margin:0">Gírala con el dedo para verla por todos lados. Su pelo se mueve cuando gira.</p>`; return; }
+  if (doll.vrm) {
+    const cur = store.get("moda3d.piel", VSKINS[2]);
+    $("p-doll").innerHTML = `<div class="lbl">Tu muñeca</div><p class="say">¡Esta es Malí! La diseñaste tú en VRoid Studio.</p><div class="lbl">Color de piel</div><div class="swatches" id="d-skin2"></div><p class="tip" style="margin:0">Gírala con el dedo para verla por todos lados. Su pelo se mueve cuando gira.</p>`;
+    VSKINS.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", "Piel " + c); b.setAttribute("aria-pressed", c === cur); b.addEventListener("click", () => { store.set("moda3d.piel", c); tintSkin(c); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.95, 0), .5); }); $("d-skin2").appendChild(b); });
+    return; }
   const sws = (el, list, key) => { el.innerHTML = ""; list.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", c); b.setAttribute("aria-pressed", dollCfg[key] === c); b.addEventListener("click", () => { dollCfg[key] = c; store.set("moda3d.muneca2", dollCfg); rebuildDoll(); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.9, 0), .5); }); el.appendChild(b); }); };
   sws($("d-skin"), SKINS, "skin"); sws($("d-hair"), HAIRS, "hair"); sws($("d-eyes"), EYES, "eyes");
   $("d-style").innerHTML = "";

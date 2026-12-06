@@ -328,11 +328,13 @@ details.real ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; 
 </div>
 <div class="overlay" id="viewer" hidden><img id="viewer-img" alt="Foto guardada"></div>
 <canvas id="confetti" hidden></canvas>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/","@pixiv/three-vrm":"https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@2.1.3/lib/three-vrm.module.min.js"}}</script>
 <script type="module">
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { VRMLoaderPlugin, VRMUtils } from "@pixiv/three-vrm";
 
 /* ============================================================
    Basics
@@ -959,17 +961,145 @@ function dressDoll(pop) {
     const s = o[slot], key = specKey(s);
     if ((worn[slot] && worn[slot].key) === key) return;
     if (worn[slot]) worn[slot].meshes.forEach(m => m.removeFromParent());
-    worn[slot] = { key, meshes: s ? G3[s.id](fabricMat(s, REP[s.id], !!LEATHER[s.id]), doll) : [] };
+    baseVisibility();
+    const mat = s && fabricMat(s, REP[s.id], !!LEATHER[s.id]);
+    worn[slot] = { key, meshes: s ? (doll.vrm ? fitGarment(sk => G3[s.id](mat, sk)) : G3[s.id](mat, doll)) : [] };
     if (s && pop) { sparkle(); popScale(worn[slot].meshes); }
   });
 }
+function baseVisibility() { if (!doll.base) return; const o = displayOutfit(); doll.base[0].visible = !(o.arriba || o.vestido); doll.base[1].visible = !(o.abajo || o.vestido); }
 function popScale(meshes) { const base = meshes.map(m => m.scale.clone()); tween(.35, k => meshes.forEach((m, i) => m.scale.copy(base[i]).multiplyScalar(.9 + .1 * ease(k) + Math.sin(k * Math.PI) * .04))); }
-function rebuildDoll() {
+function rebuildDoll() { if (doll.vrm) return;
   const rot = doll.root.rotation.y; doll.root.removeFromParent();
   doll = buildDoll(dollCfg); doll.root.rotation.y = rot; room.add(doll.root);
   Object.keys(worn).forEach(k => delete worn[k]); dressDoll(false);
 }
 dressDoll(false);
+
+/* ============================================================
+   Malí's real doll (VRM made in VRoid Studio) and fitting the clothes to her body
+   ============================================================ */
+const VS = 1.35; // VRM metres -> scene units
+const OLD = { crotch: .9, waist: 1.24, shoulder: 1.55, neck: 1.63, headC: 1.97 };
+let BODY = null; // measured body of the VRM, in scene units
+
+function measureVRM(vrm) {
+  vrm.scene.updateMatrixWorld(true);
+  const B = n => vrm.humanoid.getNormalizedBoneNode(n).getWorldPosition(new THREE.Vector3()).multiplyScalar(VS);
+  const sh = B("leftUpperArm"), shR = B("rightUpperArm"), hand = B("leftHand"), ul = B("leftUpperLeg"), neck = B("neck"), head = B("head"), hips = B("hips"), chest = B("upperChest");
+  const P = [], v = new THREE.Vector3();
+  vrm.scene.traverse(o => {
+    if (!o.isSkinnedMesh || !o.parent || o.parent.name !== "Body") return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    if (mats.some(m => /HAIR/i.test(m.name || ""))) return;
+    const p = o.geometry.attributes.position, idx = o.geometry.index, W = [];
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).multiplyScalar(VS); W.push(v.x, v.y, v.z); }
+    const add = (a, b, t) => P.push(W[a * 3] + (W[b * 3] - W[a * 3]) * t, W[a * 3 + 1] + (W[b * 3 + 1] - W[a * 3 + 1]) * t, W[a * 3 + 2] + (W[b * 3 + 2] - W[a * 3 + 2]) * t);
+    const n = idx ? idx.count : p.count;
+    for (let i = 0; i < n; i += 3) { const a = idx ? idx.getX(i) : i, b = idx ? idx.getX(i + 1) : i + 1, c = idx ? idx.getX(i + 2) : i + 2; for (let t = 0; t < 1; t += .2) { add(a, b, t); add(b, c, t); add(c, a, t); } }
+  });
+  const crotch = ul.y - .055 * VS, neckY = neck.y + .012 * VS, step = .012;
+  const bins = (lo, hi) => { const n = Math.ceil((hi - lo) / step) + 1; return Array.from({ length: n }, (_, i) => ({ y: lo + i * step, xmin: 1e9, xmax: -1e9, zmin: 1e9, zmax: -1e9, r: 0, n: 0 })); };
+  const torso = bins(crotch, neckY), legL = bins(0, crotch + .05), arm = bins(0, (hand.x - sh.x) + .12);
+  for (let i = 0; i < P.length; i += 3) {
+    const x = P[i], y = P[i + 1], z = P[i + 2];
+    if (y >= crotch && y <= neckY) { const cut = y > sh.y - .07 * VS ? sh.x + .035 * VS : .45; if (Math.abs(x) < cut) { const b = torso[Math.round((y - crotch) / step)]; b.xmax = Math.max(b.xmax, Math.abs(x)); b.zmin = Math.min(b.zmin, z); b.zmax = Math.max(b.zmax, z); b.n++; } }
+    if (y < crotch + .05 && x > .004 && Math.abs(x) < .3) { const b = legL[Math.round(y / step)]; b.xmin = Math.min(b.xmin, x); b.xmax = Math.max(b.xmax, x); b.zmin = Math.min(b.zmin, z); b.zmax = Math.max(b.zmax, z); b.n++; }
+    if (x > sh.x + .045 * VS && Math.abs(y - sh.y) < .07 * VS && Math.abs(z - sh.z) < .07 * VS) { const t = x - sh.x, b = arm[Math.round(t / step)]; if (b) { b.r = Math.max(b.r, Math.hypot(y - sh.y, z - sh.z)); b.n++; } }
+  }
+  const fill = arr => { let last = null; arr.forEach(b => { if (b.n) last = b; else if (last) Object.assign(b, { ...last, y: b.y, n: 0 }); }); for (let i = arr.length - 1; i >= 0; i--) if (arr[i].n) last = arr[i]; else if (last && arr[i].xmax < -1e8 && arr[i].r === 0) Object.assign(arr[i], { ...last, y: arr[i].y }); return arr; };
+  fill(torso); fill(legL); fill(arm);
+  const smooth = (arr, keys) => { const c = arr.map(b => ({ ...b })); for (let i = 0; i < arr.length; i++) keys.forEach(([k, mode]) => { const w = [c[i - 1], c[i], c[i + 1]].filter(Boolean).map(b => b[k]); arr[i][k] = mode === "max" ? Math.max(...w) : mode === "min" ? Math.min(...w) : w.reduce((a, b) => a + b, 0) / w.length; }); };
+  smooth(torso, [["xmax", "max"], ["zmax", "max"], ["zmin", "min"]]); smooth(legL, [["xmax", "max"], ["xmin", "min"], ["zmax", "max"], ["zmin", "min"]]); smooth(arm, [["r", "max"]]);
+  const T = torso.map(b => ({ y: b.y, r: b.xmax, d: (b.zmax - b.zmin) / 2, zc: (b.zmax + b.zmin) / 2 }));
+  const L = legL.map(b => ({ y: b.y, cx: (b.xmax + b.xmin) / 2, rx: (b.xmax - b.xmin) / 2, rz: (b.zmax - b.zmin) / 2, zc: (b.zmax + b.zmin) / 2 }));
+  const first = arm.find(b => b.n && b.y > .05 * VS) || arm[0];
+  const A = arm.map(b => ({ t: b.y, r: b.y < first.y ? first.r * 1.08 : b.r }));
+  let waist = OLD.waist, wr = 9; T.forEach(b => { if (b.y > hips.y && b.y < chest.y && b.r < wr) { wr = b.r; waist = b.y; } });
+  return { T, L, A, sh, shR, crotch, waist, shoulder: sh.y, neck: neckY, headC: head.y + .09 * VS, headZ: head.z, wrist: hand.x - sh.x };
+}
+function sample(arr, key, val, f) { // linear interpolation in a sorted table
+  if (val <= arr[0][key]) return arr[0][f]; const L = arr[arr.length - 1]; if (val >= L[key]) return L[f];
+  for (let i = 0; i < arr.length - 1; i++) { const a = arr[i], b = arr[i + 1]; if (val >= a[key] && val <= b[key]) { const t = (val - a[key]) / (b[key] - a[key] || 1); return a[f] + (b[f] - a[f]) * t; } }
+  return L[f];
+}
+const pw = (y, xs, ys) => { if (y <= xs[0]) return ys[0] * y / xs[0]; for (let i = 0; i < xs.length - 1; i++) if (y <= xs[i + 1]) return ys[i] + (ys[i + 1] - ys[i]) * (y - xs[i]) / (xs[i + 1] - xs[i]); return null; };
+function warpTorso(v) {
+  const b = BODY, xs = [OLD.crotch, OLD.waist, OLD.shoulder, OLD.neck], ys = [b.crotch, b.waist, b.shoulder, b.neck];
+  const kHead = (b.headC - b.neck) / (OLD.headC - OLD.neck);
+  let Y = pw(v.y, xs, ys); if (Y === null) Y = b.neck + (v.y - OLD.neck) * kHead;
+  const yo = clamp(v.y, OLD.crotch + .03, OLD.neck - .01), Yo = pw(yo, xs, ys);
+  const oR = rAt(TOR, yo), oD = oR * .72;
+  let rx = sample(b.T, "y", Yo, "r") / oR * 1.03, rz = sample(b.T, "y", Yo, "d") / oD * 1.16, zc = sample(b.T, "y", Yo, "zc");
+  if (v.y > OLD.neck + .03) { const t = clamp((v.y - OLD.neck - .03) / .08, 0, 1); rx = lerp(rx, kHead, t); rz = lerp(rz, kHead, t); zc = lerp(zc, b.headZ, t); }
+  v.set(v.x * rx, Y, zc + v.z * rz);
+}
+function warpLeg(v, side) { // v in old leg-group space
+  const b = BODY, k = b.crotch / OLD.crotch, Y = v.y * k, yo = clamp(v.y, .06, .97), Yo = yo * k, oR = rAt(LEG, yo);
+  const cx = sample(b.L, "y", Yo, "cx"), rx = sample(b.L, "y", Yo, "rx") / oR, rz = sample(b.L, "y", Yo, "rz") / oR, zc = sample(b.L, "y", Yo, "zc");
+  v.set(side * cx + v.x * rx, Y, zc + v.z * rz);
+}
+const OLD_WRIST = .53;
+function warpArm(v) { // v in old arm-group space, arm runs along -y
+  const b = BODY, k = b.wrist / OLD_WRIST, t = -v.y, T = t * k, to = clamp(t, .02, .5), oR = rAt(ARM, -to);
+  const r = sample(b.A, "t", to * k, "r") / oR; v.set(v.x * r, -T, v.z * r);
+}
+function oldSkeleton() {
+  const root = new THREE.Group();
+  const arms = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(s * .165, 1.55, 0); g.rotation.z = s * .17; root.add(g); return g; });
+  const legs = [-1, 1].map(s => { const g = new THREE.Group(); g.position.x = s * .085; root.add(g); return g; });
+  return { root, arms, legs };
+}
+function newArmFrame(side) { const b = BODY, p = side > 0 ? b.sh : b.shR, g = new THREE.Object3D(); g.position.copy(p); g.rotation.z = side * .17; g.updateMatrix(); return g.matrix; }
+/* build a garment on the old (procedural) body, then bend it onto Malí's real body */
+function fitGarment(build) {
+  const sk = oldSkeleton(); build(sk); sk.root.updateMatrixWorld(true);
+  const out = [], inv = new THREE.Matrix4(), rel = new THREE.Matrix4(), v = new THREE.Vector3();
+  const meshes = []; sk.root.traverse(o => { if (o.isMesh) meshes.push(o); });
+  meshes.forEach(m => {
+    let region = "t", side = 0, frame = null; let p = m.parent;
+    while (p && p !== sk.root) { const ai = sk.arms.indexOf(p), li = sk.legs.indexOf(p); if (ai >= 0) { region = "a"; side = ai ? 1 : -1; frame = p; } if (li >= 0) { region = "l"; side = li ? 1 : -1; frame = p; } p = p.parent; }
+    inv.copy(frame ? frame.matrixWorld : sk.root.matrixWorld).invert(); rel.multiplyMatrices(inv, m.matrixWorld);
+    const g = m.geometry.clone(); g.applyMatrix4(rel); const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (region === "t") warpTorso(v); else if (region === "l") warpLeg(v, side); else warpArm(v); pos.setXYZ(i, v.x, v.y, v.z); }
+    if (region === "a") g.applyMatrix4(newArmFrame(side));
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    const nm = new THREE.Mesh(g, m.material); nm.castShadow = m.castShadow; nm.receiveShadow = m.receiveShadow; doll.root.add(nm); out.push(nm);
+  });
+  return out;
+}
+let vrmState = "idle";
+async function loadVRMDoll() {
+  if (vrmState !== "idle") return; vrmState = "loading";
+  try {
+    const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
+    const gltf = await loader.loadAsync(new URL("mali.vrm", location.href).href);
+    const vrm = gltf.userData.vrm; VRMUtils.removeUnnecessaryVertices(gltf.scene);
+    BODY = measureVRM(vrm);
+    const holder = new THREE.Group(); holder.scale.setScalar(VS); holder.add(vrm.scene);
+    vrm.scene.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.frustumCulled = false;
+      if (o.parent && o.parent.name === "Body") (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if ("outlineWidthFactor" in m) m.outlineWidthFactor = 0; }); });
+    const N = n => vrm.humanoid.getNormalizedBoneNode(n);
+    N("leftUpperArm").rotation.z = .17 - Math.PI / 2; N("rightUpperArm").rotation.z = Math.PI / 2 - .17;
+    ["Index", "Middle", "Ring", "Little"].forEach(f => ["Proximal", "Intermediate"].forEach(j => { const l = N("left" + f + j), r = N("right" + f + j); if (l) l.rotation.z = -.18; if (r) r.rotation.z = .18; }));
+    vrm.expressionManager.setValue("happy", .35); vrm.update(0);
+    const R = { root: new THREE.Group(), arms: [], legs: [], eyes: [], lids: [], head: new THREE.Group(), vrm, N };
+    R.root.add(holder);
+    const rot = doll.root.rotation.y; doll.root.removeFromParent(); doll = R; doll.root.rotation.y = rot; room.add(doll.root);
+    doll.base = fitGarment(sk => {
+      M(lathe(shell(TOR, .013, 1.05, 1.5).concat([[.135, 1.56], [.09, 1.6]]), 64), fabricMat({ color: "#e5383f", print: "liso" }, [8, 4]), sk.root, { scale: [1, 1, .76] });
+      M(lathe(shell(TOR, .009, .9, 1.08), 64), fabricMat({ color: "#e9dcff", print: "liso" }, [8, 2]), sk.root, { scale: [1, 1, .74] });
+    });
+    Object.keys(worn).forEach(k => delete worn[k]); dressDoll(false); baseVisibility();
+    vrmState = "ready"; sparkle(30);
+    if (stage === "muneca") renderDollPanel();
+  } catch (e) { console.warn("No se pudo cargar la muñeca VRM", e); vrmState = "failed"; }
+  $("toast").hidden = true;
+}
+
+doll.root.visible = false;
+setTimeout(() => { if (vrmState === "loading") { $("toast").textContent = "Malí se está preparando…"; $("toast").hidden = false; } }, 0);
+loadVRMDoll().then(() => { doll.root.visible = true; });
 
 /* sparkles */
 const sparkGroup = new THREE.Group(); scene.add(sparkGroup);
@@ -1088,7 +1218,7 @@ let hoopFront, hoopBack, threadGroup, needle3, holeGroup, ringMark;
    ============================================================ */
 const CAMS = {
   room: { pos: [0, 1.35, 4.9], look: [0, 1.12, 0] },
-  roomClose: { pos: [.15, 1.93, 1.25], look: [0, 1.88, 0] },
+  roomClose: { pos: [.12, 2.0, 1.15], look: [0, 1.96, 0] },
   table: { pos: [.38, 4.55, 1.95], look: [.38, 0, .05] },
   machine: { pos: [-.35, 3.3, 4.3], look: [-.75, .35, .25] },
   hoop: { pos: [-.1, 1.5, 4.9], look: [-.65, 1.15, 0] }
@@ -1122,6 +1252,7 @@ function loop(now) {
     doll.arms.forEach((a, i) => a.rotation.z = (i ? 1 : -1) * (.17 + Math.sin(T * 1.6 + i) * .025));
     doll.head.rotation.z = Math.sin(T * .9) * .04;
     const bl = (T % 4.2) < .13; doll.lids.forEach(l => l.rotation.x = bl ? 1.15 : 0);
+    if (doll.vrm) { doll.vrm.expressionManager.setValue("blink", bl ? 1 : 0); doll.N("head").rotation.z = Math.sin(T * .9) * .04; doll.N("spine").rotation.y = Math.sin(T * .7) * .02; doll.vrm.update(dt); }
   }
   sparkGroup.children.slice().forEach(s => { const u = s.userData; u.age += dt; s.position.addScaledVector(u.v, dt); s.material.opacity = 1 - u.age / u.life; s.scale.setScalar(u.s * (1 + Math.sin(u.age * 12) * .2)); if (u.age > u.life) { s.removeFromParent(); s.material.dispose(); } });
   if (stage === "trazar" || stage === "cortar") updateWork(dt, T);
@@ -1170,7 +1301,7 @@ function go(name) {
   if (name === "menu") { showPanels(["v-menu"]); setSteps(-1); camGoal = CAMS.room; say(homeMsg()); }
   if (name === "vestidor") { showPanels(["p-cat", "p-fab", "b-action"]); setSteps(0); camGoal = CAMS.room; dollSpinT = Math.round(dollSpinT / (Math.PI * 2)) * Math.PI * 2; renderCatalog(); renderFabric(); updateAction();
     say(lastTrial ? `¿Te gusta ${ART[lastTrial.id]}? Si sí, ¡vamos a coserla!` : `¡Bienvenida al vestidor, ${KID}! Elige una prenda y pruébasela a tu muñeca. Después la coseremos juntas.`); }
-  if (name === "muneca") { showPanels(["p-doll"]); setSteps(-1); camGoal = CAMS.roomClose; dollSpinT = Math.round(dollSpinT / (Math.PI * 2)) * Math.PI * 2; renderDollPanel(); say(`Así es tu muñeca. Puedes cambiarle el color de piel, el pelo, el peinado y los ojos.`); }
+  if (name === "muneca") { showPanels(["p-doll"]); setSteps(-1); camGoal = CAMS.roomClose; dollSpinT = Math.round(dollSpinT / (Math.PI * 2)) * Math.PI * 2; renderDollPanel(); say(doll.vrm ? `¡Esta eres tú, ${KID}! Gírala con el dedo para verla por todos lados.` : `Así es tu muñeca. Puedes cambiarle el color de piel, el pelo, el peinado y los ojos.`); }
   if (name === "armario") { showPanels(["v-armario"]); setSteps(-1); camGoal = CAMS.room; renderArmario(); say(made.length ? `¡Mira toda la ropa que cosiste, ${KID}! Toca una prenda para ponérsela a tu muñeca.` : `Tu armario está vacío. ¡Ve a "Diseña y cose" y haz tu primera prenda!`); }
   if (name === "puntadas") { setGroups("hoop"); showPanels(["p-stitch"]); setSteps(-1); camGoal = CAMS.hoop; openStitch(st.key || "recta"); }
 }
@@ -1236,6 +1367,7 @@ $("b-action").addEventListener("click", () => {
 
 /* ---------- Doll panel ---------- */
 function renderDollPanel() {
+  if (doll.vrm) { $("p-doll").innerHTML = `<div class="lbl">Tu muñeca</div><p class="say">¡Esta es Malí! La diseñaste tú en VRoid Studio.</p><p class="tip" style="margin:0">Gírala con el dedo para verla por todos lados. Su pelo se mueve cuando gira.</p>`; return; }
   const sws = (el, list, key) => { el.innerHTML = ""; list.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", c); b.setAttribute("aria-pressed", dollCfg[key] === c); b.addEventListener("click", () => { dollCfg[key] = c; store.set("moda3d.muneca2", dollCfg); rebuildDoll(); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.9, 0), .5); }); el.appendChild(b); }); };
   sws($("d-skin"), SKINS, "skin"); sws($("d-hair"), HAIRS, "hair"); sws($("d-eyes"), EYES, "eyes");
   $("d-style").innerHTML = "";
@@ -1645,7 +1777,7 @@ function confetti() {
 updateStars();
 go("menu");
 requestAnimationFrame(loop);
-window.__app = { go, startJob, finishPiece() { const p = work.pieces[work.idx]; work.k = p.cps.length - 1; drawOverlay(); pieceDone(); }, lastSeam() { sew.si = sew.seams.length - 1; sew.d = 0; seamIntro(); }, get work() { return work; }, get sew() { return sew; }, get st() { return st; }, get trials() { return trials; } };
+window.__app = { get vrmState() { return vrmState; }, get BODY() { return BODY; }, go, startJob, finishPiece() { const p = work.pieces[work.idx]; work.k = p.cps.length - 1; drawOverlay(); pieceDone(); }, lastSeam() { sew.si = sew.seams.length - 1; sew.d = 0; seamIntro(); }, get work() { return work; }, get sew() { return sew; }, get st() { return st; }, get trials() { return trials; } };
 
 </script>
 </body>

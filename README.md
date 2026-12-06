@@ -43,3 +43,5 @@ Juego en 3D (three.js) para aprender a coser, con la misma estética de vidrio y
 5. **¡Lista!**: la muñeca se pone la prenda terminada; se puede tomar una foto y guardarla en el armario.
 
 También tiene **Puntadas 3D** (puntada recta, pespunte, punto de cruz y pegar un botón en un bastidor que se puede girar para ver el revés) y **Mi armario** con la ropa hecha y las fotos.
+
+La muñeca del Atelier es **Malí**, diseñada en VRoid Studio (`moda3d/mali.vrm`, formato VRM 1.0, cargado con @pixiv/three-vrm). La ropa se construye sobre un cuerpo base y luego se ajusta automáticamente a las medidas del cuerpo de la muñeca (torso, piernas y brazos), así que se puede cambiar el archivo `mali.vrm` por otra muñeca de VRoid y la ropa se adapta sola.

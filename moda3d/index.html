@@ -1073,7 +1073,8 @@ async function loadVRMDoll() {
   if (vrmState !== "idle") return; vrmState = "loading";
   try {
     const loader = new GLTFLoader(); loader.register(p => new VRMLoaderPlugin(p));
-    const gltf = await loader.loadAsync(new URL("mali.vrm", location.href).href);
+    let gltf = null;
+    for (const f of ["mali.vrm", "mali-vrm.wasm"]) { try { gltf = await loader.loadAsync(new URL(f, location.href).href); break; } catch (e) { if (f !== "mali.vrm") throw e; } }
     const vrm = gltf.userData.vrm; VRMUtils.removeUnnecessaryVertices(gltf.scene);
     BODY = measureVRM(vrm);
     const holder = new THREE.Group(); holder.scale.setScalar(VS); holder.add(vrm.scene);

@@ -221,6 +221,7 @@ details.real ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; 
   <aside class="glass panel-left" id="p-cat" hidden>
     <div class="tabs" id="cat-tabs"></div>
     <div class="grid" id="cat-grid"></div>
+    <button class="btn" type="button" id="b-undress">Quitarle toda la ropa</button>
   </aside>
   <aside class="glass panel-right" id="p-fab" hidden>
     <div class="lbl">Color de la tela</div>
@@ -967,7 +968,7 @@ function dressDoll(pop) {
     if (s && pop) { sparkle(); popScale(worn[slot].meshes); }
   });
 }
-function baseVisibility() { if (!doll.base) return; const o = displayOutfit(); doll.base[0].visible = !(o.arriba || o.vestido); doll.base[1].visible = !(o.abajo || o.vestido); }
+function baseVisibility() { if (!doll.vrm || !doll.base) return; const o = displayOutfit(); doll.base[0].forEach(m => m.visible = !(o.arriba || o.vestido)); doll.base[1].forEach(m => m.visible = !(o.abajo || o.vestido)); }
 function popScale(meshes) { const base = meshes.map(m => m.scale.clone()); tween(.35, k => meshes.forEach((m, i) => m.scale.copy(base[i]).multiplyScalar(.9 + .1 * ease(k) + Math.sin(k * Math.PI) * .04))); }
 function rebuildDoll() { if (doll.vrm) return;
   const rot = doll.root.rotation.y; doll.root.removeFromParent();
@@ -1069,6 +1070,33 @@ function fitGarment(build) {
   return out;
 }
 let vrmState = "idle";
+const ACCS = [["mono", "Moño"], ["diadema", "Diadema"], ["corona", "Corona"], ["flor", "Flor"], ["lentes", "Lentes"], ["aretes", "Aretes"], ["collar", "Collar"], ["sombrero", "Sombrero"]];
+let accOn = store.get("moda3d.accesorios", []);
+const accMeshes = {};
+const gold = () => new THREE.MeshPhysicalMaterial({ color: "#f0c24a", metalness: .9, roughness: .25 });
+const shiny = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .35, clearcoat: .6, sheen: .5 });
+function buildAcc(id) {
+  const L = doll.L, g = new THREE.Group(), t = L.top - .035, cz = (L.front + L.back) / 2, hw = L.half;
+  const add = (geo, mat, pos, rot, sc) => { const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot); if (sc) m.scale.set(...sc); m.castShadow = true; g.add(m); return m; };
+  if (id === "mono") { const c = shiny("#ff5fa8"); [-1, 1].forEach(s => add(new THREE.SphereGeometry(.035, 20, 14), c, [.07 + s * .035, t - .05, cz - .02], [0, 0, s * .5], [1.2, .7, .45])); add(new THREE.SphereGeometry(.016, 14, 10), c, [.07, t - .05, cz - .01]); g.rotation.z = -.25; }
+  if (id === "diadema") { add(new THREE.TorusGeometry(hw * .9, .006, 10, 48, Math.PI), shiny("#8b5cf6"), [0, t - .1, cz + .01], [-.45, 0, 0], [1, .95, 1]); }
+  if (id === "corona") { const m = gold(); const cr = hw * .62; add(new THREE.CylinderGeometry(cr, cr * 1.08, .03, 32, 1, true), m, [0, t + .03, cz]); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new THREE.ConeGeometry(.009, .03, 8), m, [Math.sin(a) * cr, t + .058, cz + Math.cos(a) * cr]); } g.position.y = 0; add(new THREE.SphereGeometry(.008, 10, 8), shiny("#e5383f"), [0, t + .032, cz + cr * 1.04]); g.rotation.x = -.15; }
+  if (id === "flor") { const c = shiny("#ffffff"), fx = hw * .78, fy = t - .085, fz = cz + .07; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(new THREE.SphereGeometry(.011, 12, 8), c, [fx + Math.cos(a) * .012, fy + Math.sin(a) * .012, fz], null, [1, 1, .45]); } add(new THREE.SphereGeometry(.0075, 12, 8), shiny("#ffd85e"), [fx, fy, fz + .004]); g.rotation.y = .35; }
+  const eyeY = L.eyeL ? L.eyeL.y - .008 : t - .2, faceZ = L.head.z + .098;
+  if (id === "lentes") { const m = shiny("#2d2a3e"); [-1, 1].forEach(s => { add(new THREE.TorusGeometry(.019, .0022, 8, 32), m, [s * .033, eyeY, faceZ]); add(new THREE.CylinderGeometry(.0016, .0016, .085, 6), m, [s * .054, eyeY + .004, faceZ - .042], [Math.PI / 2, 0, 0]); }); add(new THREE.TorusGeometry(.008, .0018, 6, 16, Math.PI), m, [0, eyeY + .004, faceZ + .002]); }
+  if (id === "aretes") { [-1, 1].forEach(s => { add(new THREE.SphereGeometry(.0045, 12, 8), gold(), [s * .074, eyeY - .052, L.head.z + .012]); add(new THREE.SphereGeometry(.006, 12, 8), shiny("#ff4fa3"), [s * .075, eyeY - .066, L.head.z + .012]); }); }
+  if (id === "sombrero") { const c = shiny("#f4dcae"); add(new THREE.CylinderGeometry(hw * 1.75, hw * 1.75, .006, 40), c, [0, t - .045, cz]); add(new THREE.CylinderGeometry(hw * .78, hw * .88, .075, 32), c, [0, t - .005, cz]); add(new THREE.CylinderGeometry(hw * .87, hw * .88, .018, 32, 1, true), shiny("#ff6fae"), [0, t - .032, cz]); g.rotation.x = -.12; }
+  if (id === "collar" && L.neck) { const n = L.neck; add(new THREE.TorusGeometry(.042, .0026, 8, 48), gold(), [0, n.y - .022, n.z + .008], [Math.PI / 2 - .55, 0, 0], [1, 1.05, 1]); add(new THREE.SphereGeometry(.0065, 12, 8), shiny("#ff4fa3"), [0, n.y - .052, n.z + .05]); }
+  return g;
+}
+function applyAccessories() {
+  if (!doll.vrm) return;
+  ACCS.forEach(([id]) => {
+    const want = accOn.includes(id);
+    if (want && !accMeshes[id]) { const g = buildAcc(id); doll.holder.add(g); doll.holder.updateMatrixWorld(true); (id === "collar" ? doll.neckBone : doll.headBone).attach(g); accMeshes[id] = g; }
+    if (!want && accMeshes[id]) { accMeshes[id].removeFromParent(); delete accMeshes[id]; }
+  });
+}
 const skinMats = [];
 const VSKINS = ["#f6dccb", "#f0cdb4", "#e8b896", "#d9a07a", "#c08560", "#9a6442", "#74462c", "#4f2f1f"];
 function tintSkin(hex) {
@@ -1094,12 +1122,18 @@ async function loadVRMDoll() {
     tintSkin(store.get("moda3d.piel", VSKINS[2]));
     const R = { root: new THREE.Group(), arms: [], legs: [], eyes: [], lids: [], head: new THREE.Group(), vrm, N };
     R.root.add(holder);
+    R.holder = holder; R.headBone = vrm.humanoid.getRawBoneNode("head"); R.neckBone = vrm.humanoid.getRawBoneNode("upperChest") || vrm.humanoid.getRawBoneNode("neck");
+    holder.updateMatrixWorld(true);
+    const hb = new THREE.Box3(); vrm.scene.traverse(o => { if (o.isMesh && /HAIR/.test((Array.isArray(o.material) ? o.material[0] : o.material).name || "")) { o.geometry.computeBoundingBox(); hb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld).applyMatrix4(holder.matrixWorld.clone().invert())); } });
+    const BW = n => { const b = vrm.humanoid.getRawBoneNode(n); return b ? holder.worldToLocal(b.getWorldPosition(new THREE.Vector3())) : null; };
+    R.L = { top: hb.max.y, back: hb.min.z, front: hb.max.z, half: hb.max.x, eyeL: BW("leftEye"), eyeR: BW("rightEye"), head: BW("head"), neck: BW("neck") };
     const rot = doll.root.rotation.y; doll.root.removeFromParent(); doll = R; doll.root.rotation.y = rot; room.add(doll.root);
-    doll.base = fitGarment(sk => {
-      M(lathe(shell(TOR, .013, 1.05, 1.5).concat([[.135, 1.56], [.09, 1.6]]), 64), fabricMat({ color: "#e5383f", print: "liso" }, [8, 4]), sk.root, { scale: [1, 1, .76] });
-      M(lathe(shell(TOR, .009, .9, 1.08), 64), fabricMat({ color: "#e9dcff", print: "liso" }, [8, 2]), sk.root, { scale: [1, 1, .74] });
-    });
-    Object.keys(worn).forEach(k => delete worn[k]); dressDoll(false); baseVisibility();
+    const baseMat = fabricMat({ color: "#e9dcff", print: "liso" }, [8, 2]);
+    doll.base = [
+      [], // her VRoid body already wears a top
+      fitGarment(sk => { M(lathe(shell(TOR, .009, .9, 1.08), 64), baseMat, sk.root, { scale: [1, 1, .74] }); })
+    ];
+    Object.keys(worn).forEach(k => delete worn[k]); dressDoll(false); baseVisibility(); applyAccessories();
     vrmState = "ready"; sparkle(30);
     if (stage === "muneca") renderDollPanel();
   } catch (e) { console.warn("No se pudo cargar la muñeca VRM", e); vrmState = "failed"; }
@@ -1330,10 +1364,10 @@ function renderCatalog() {
     return;
   }
   CAT[tab].forEach(([id]) => {
-    const sl = SLOT[id], cur = trials[sl], on = cur && cur.id === id;
+    const sl = SLOT[id], cur = displayOutfit()[sl], on = !!cur && cur.id === id;
     const spec = on ? cur : { id, color: fab.color, print: fab.print }; const b = itemBtn(id, spec, on);
     b.addEventListener("click", () => {
-      if (on) { delete trials[sl]; if (lastTrial && lastTrial.id === id) lastTrial = Object.values(trials)[0] || null; dressDoll(false); renderCatalog(); updateAction(); say(`Te quitaste ${ART[id]}.`, false); return; }
+      if (on) { takeOff(sl); say(`Te quitaste ${ART[id]}.`, false); return; }
       const t = { id, color: fab.color, print: fab.print }; trials[sl] = t; lastTrial = t;
       if (sl === "vestido") { delete trials.arriba; delete trials.abajo; } if (sl === "arriba" || sl === "abajo") delete trials.vestido;
       dressDoll(true); renderCatalog(); updateAction();
@@ -1348,12 +1382,18 @@ function itemBtn(id, spec, on, tag) {
   b.append(cv, NAME[id]); if (tag) { const t = document.createElement("span"); t.className = "tag"; t.textContent = "¡la hice!"; b.appendChild(t); }
   return b;
 }
+function takeOff(sl) {
+  delete trials[sl]; if (outfit[sl]) { outfit[sl] = null; store.set("moda3d.outfit", outfit); }
+  if (lastTrial && SLOT[lastTrial.id] === sl) lastTrial = Object.values(trials)[0] || null;
+  dressDoll(false); baseVisibility(); if (stage === "vestidor") { renderCatalog(); updateAction(); } if (stage === "armario") renderArmario();
+}
+function takeOffAll() { trials = {}; lastTrial = null; Object.keys(outfit).forEach(k => outfit[k] = null); store.set("moda3d.outfit", outfit); dressDoll(false); baseVisibility(); renderCatalog(); updateAction(); }
 function toggleWear(s) {
-  const sl = SLOT[s.id];
+  const sl = SLOT[s.id]; delete trials[sl]; if (lastTrial && SLOT[lastTrial.id] === sl) lastTrial = null;
   if (specKey(outfit[sl]) === specKey(s)) outfit[sl] = null;
   else { outfit[sl] = s; if (sl === "vestido") { outfit.arriba = outfit.abajo = null; } if (sl === "arriba" || sl === "abajo") outfit.vestido = null; }
-  store.set("moda3d.outfit", outfit); dressDoll(true);
-  if (stage === "vestidor") renderCatalog(); if (stage === "armario") renderArmario();
+  store.set("moda3d.outfit", outfit); dressDoll(true); baseVisibility();
+  if (stage === "vestidor") { renderCatalog(); updateAction(); } if (stage === "armario") renderArmario();
 }
 function renderFabric() {
   const sw = $("sw"); sw.innerHTML = "";
@@ -1363,6 +1403,7 @@ function renderFabric() {
 }
 function applyFab() { if (lastTrial) { const sl = SLOT[lastTrial.id]; lastTrial = { ...lastTrial, color: fab.color, print: fab.print }; trials[sl] = lastTrial; dressDoll(false); } renderFabric(); renderCatalog(); }
 function updateAction() { const b = $("b-action"); b.hidden = !lastTrial; if (lastTrial) b.textContent = `Coser ${NAME[lastTrial.id].toLowerCase()} ✂`; }
+$("b-undress").addEventListener("click", () => { takeOffAll(); say(`Listo, ${KID}. ¡Empieza a elegir de nuevo!`, false); });
 $("b-action").addEventListener("click", () => {
   if (!lastTrial) return;
   const job = { ...lastTrial };
@@ -1378,8 +1419,9 @@ $("b-action").addEventListener("click", () => {
 function renderDollPanel() {
   if (doll.vrm) {
     const cur = store.get("moda3d.piel", VSKINS[2]);
-    $("p-doll").innerHTML = `<div class="lbl">Tu muñeca</div><p class="say">¡Esta es Malí! La diseñaste tú en VRoid Studio.</p><div class="lbl">Color de piel</div><div class="swatches" id="d-skin2"></div><p class="tip" style="margin:0">Gírala con el dedo para verla por todos lados. Su pelo se mueve cuando gira.</p>`;
+    $("p-doll").innerHTML = `<div class="lbl">Tu muñeca</div><p class="say">¡Esta es Malí! La diseñaste tú en VRoid Studio.</p><div class="lbl">Color de piel</div><div class="swatches" id="d-skin2"></div><div class="lbl">Accesorios</div><div class="chips" id="d-acc"></div><p class="tip" style="margin:0">Gírala con el dedo para verla por todos lados. Su pelo se mueve cuando gira.</p>`;
     VSKINS.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", "Piel " + c); b.setAttribute("aria-pressed", c === cur); b.addEventListener("click", () => { store.set("moda3d.piel", c); tintSkin(c); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.95, 0), .5); }); $("d-skin2").appendChild(b); });
+    ACCS.forEach(([id, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = n; b.setAttribute("aria-pressed", accOn.includes(id)); b.addEventListener("click", () => { accOn = accOn.includes(id) ? accOn.filter(x => x !== id) : accOn.concat(id); store.set("moda3d.accesorios", accOn); applyAccessories(); renderDollPanel(); if (accOn.includes(id)) { sparkle(12, new THREE.Vector3(0, 2.0, 0), .4); say(pick([`¡Qué linda con ${n.toLowerCase()}!`, "¡Te queda precioso!", "¡Muy a la moda!"]), false); } }); $("d-acc").appendChild(b); });
     return; }
   const sws = (el, list, key) => { el.innerHTML = ""; list.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", c); b.setAttribute("aria-pressed", dollCfg[key] === c); b.addEventListener("click", () => { dollCfg[key] = c; store.set("moda3d.muneca2", dollCfg); rebuildDoll(); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.9, 0), .5); }); el.appendChild(b); }); };
   sws($("d-skin"), SKINS, "skin"); sws($("d-hair"), HAIRS, "hair"); sws($("d-eyes"), EYES, "eyes");

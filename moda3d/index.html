@@ -1148,7 +1148,7 @@ async function applyHair() {
   }
   tintHair();
 }
-const ACCS = [["pescador", "Sombrero pescador"], ["solflores", "Sombrero de sol"], ["lazo3d", "Lazo"], ["tiara", "Tiara"], ["corona", "Corona"], ["diadema", "Diadema"], ["flor", "Flor"], ["mono", "Moño"], ["aviador", "Lentes de sol"], ["lentes", "Lentes"], ["estrellas", "Aretes estrellas"], ["caramelo", "Aretes caramelo"], ["argollas", "Argollas"], ["aretes", "Aretes perla"], ["perlas", "Collar de perlas"], ["collar", "Collar dorado"], ["pulsera", "Pulsera"]];
+const ACCS = [["pescador", "Sombrero pescador"], ["solflores", "Sombrero de sol"], ["lazo3d", "Lazo"], ["tiara", "Tiara"], ["aviador", "Lentes de sol"], ["estrellas", "Aretes estrellas"], ["caramelo", "Aretes caramelo"], ["perlas", "Collar de perlas"], ["pulsera", "Pulsera"]];
 /* free models from Sketchfab (CC BY): file, where it goes, size in metres, rotation (degrees), offset, tintable */
 const ACC3D = {
   pescador: { f: "bucket", at: "hat", size: .3, rot: [0, 0, 0], dy: -.045, tint: true },
@@ -1195,25 +1195,10 @@ async function buildAcc3D(id) {
   g.userData.bone = g.userData.bone || (d.at === "neck" ? "upperChest" : "head");
   return g;
 }
-let accOn = store.get("moda3d.accesorios", []);
+let accOn = store.get("moda3d.accesorios", []).filter(id => ["pescador", "solflores", "lazo3d", "tiara", "aviador", "estrellas", "caramelo", "perlas", "pulsera"].includes(id));
 const accMeshes = {};
 const gold = () => new THREE.MeshPhysicalMaterial({ color: "#f0c24a", metalness: .9, roughness: .25 });
 const shiny = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .35, clearcoat: .6, sheen: .5 });
-function buildAcc(id) {
-  const L = doll.L, g = new THREE.Group(), t = L.top - .035, cz = (L.front + L.back) / 2, hw = L.half;
-  const add = (geo, mat, pos, rot, sc) => { const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot); if (sc) m.scale.set(...sc); m.castShadow = true; g.add(m); return m; };
-  if (id === "mono") { const c = shiny("#ff5fa8"); [-1, 1].forEach(s => add(new THREE.SphereGeometry(.035, 20, 14), c, [.07 + s * .035, t - .05, cz - .02], [0, 0, s * .5], [1.2, .7, .45])); add(new THREE.SphereGeometry(.016, 14, 10), c, [.07, t - .05, cz - .01]); }
-  if (id === "diadema") { add(new THREE.TorusGeometry(hw * .9, .006, 10, 48, Math.PI), shiny("#8b5cf6"), [0, t - .1, cz + .01], [-.45, 0, 0], [1, .95, 1]); }
-  if (id === "corona") { const m = gold(); const cr = hw * .62; add(new THREE.CylinderGeometry(cr, cr * 1.08, .03, 32, 1, true), m, [0, t + .012, cz]); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new THREE.ConeGeometry(.009, .03, 8), m, [Math.sin(a) * cr, t + .04, cz + Math.cos(a) * cr]); } g.position.y = 0; add(new THREE.SphereGeometry(.008, 10, 8), shiny("#e5383f"), [0, t + .014, cz + cr * 1.04]); }
-  if (id === "flor") { const c = shiny("#ffffff"), fx = hw * .78, fy = t - .085, fz = cz + .07; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(new THREE.SphereGeometry(.011, 12, 8), c, [fx + Math.cos(a) * .012, fy + Math.sin(a) * .012, fz], null, [1, 1, .45]); } add(new THREE.SphereGeometry(.0075, 12, 8), shiny("#ffd85e"), [fx, fy, fz + .004]); }
-  const eyeY = L.eyeL ? L.eyeL.y - .008 : t - .2, faceZ = L.head.z + .098;
-  if (id === "lentes") { const m = shiny("#2d2a3e"); [-1, 1].forEach(s => { add(new THREE.TorusGeometry(.019, .0022, 8, 32), m, [s * .033, eyeY, faceZ]); add(new THREE.CylinderGeometry(.0016, .0016, .085, 6), m, [s * .054, eyeY + .004, faceZ - .042], [Math.PI / 2, 0, 0]); }); add(new THREE.TorusGeometry(.008, .0018, 6, 16, Math.PI), m, [0, eyeY + .004, faceZ + .002]); }
-  if (id === "argollas") { [-1, 1].forEach(s => add(new THREE.TorusGeometry(.016, .0016, 8, 40), gold(), [s * .077, eyeY - .07, L.head.z + .012], [0, Math.PI / 2, 0])); }
-  if (id === "aretes") { [-1, 1].forEach(s => { add(new THREE.SphereGeometry(.0045, 12, 8), gold(), [s * .074, eyeY - .052, L.head.z + .012]); add(new THREE.SphereGeometry(.006, 12, 8), shiny("#ff4fa3"), [s * .075, eyeY - .066, L.head.z + .012]); }); }
-  if (id === "sombrero") { const c = shiny("#f4dcae"); add(new THREE.CylinderGeometry(hw * 1.75, hw * 1.75, .006, 40), c, [0, t - .045, cz]); add(new THREE.CylinderGeometry(hw * .78, hw * .88, .075, 32), c, [0, t - .005, cz]); add(new THREE.CylinderGeometry(hw * .87, hw * .88, .018, 32, 1, true), shiny("#ff6fae"), [0, t - .032, cz]); }
-  if (id === "collar" && L.neck) { const n = L.neck; add(new THREE.TorusGeometry(.042, .0026, 8, 48), gold(), [0, n.y - .022, n.z + .008], [Math.PI / 2 - .55, 0, 0], [1, 1.05, 1]); add(new THREE.SphereGeometry(.0065, 12, 8), shiny("#ff4fa3"), [0, n.y - .052, n.z + .05]); }
-  return g;
-}
 const accPending = new Set();
 function applyAccessories() {
   if (!doll.vrm) return;
@@ -1222,7 +1207,7 @@ function applyAccessories() {
     if (want && !accMeshes[id] && !accPending.has(id)) {
       let g;
       if (ACC3D[id]) { accPending.add(id); try { g = await buildAcc3D(id); } catch (e) { console.warn(e); toast("No pude cargar ese accesorio"); } accPending.delete(id); if (!g || !accOn.includes(id) || accMeshes[id]) return; }
-      else g = buildAcc(id);
+      else return;
       const bone = g.userData.bone ? doll.vrm.humanoid.getRawBoneNode(g.userData.bone) || doll.headBone : (id === "collar" ? doll.neckBone : doll.headBone);
       doll.holder.add(g); doll.root.updateMatrixWorld(true); bone.attach(g); accMeshes[id] = g;
     }

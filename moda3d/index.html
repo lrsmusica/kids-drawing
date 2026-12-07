@@ -1136,12 +1136,12 @@ async function applyHair() {
   vrmHairMeshes.forEach(m => m.visible = want === "original"); faceForHair(want !== "original");
   if (H) {
     // the Zepeto-made styles share one head, so they share one fit (taken from the braids); the other two have their own
-    const L = doll.L, ref = H.top < 1 ? { top: .0025, w: .0026, cx: 0, cz: .0001, s: 1.06, dy: -.012 } : { top: H.top, w: H.w, cx: H.cx, cz: H.cz, s: 1.05, dy: -.02 };
+    const L = doll.L, ref = H.top < 1 ? { top: .0025, w: .0026, cx: 0, cz: .0001, s: 1.13, dy: -.014, dz: .02 } : { top: H.top, w: H.w, cx: H.cx, cz: H.cz, s: 1.05, dy: -.02 };
     const k = L.half * 2 * .93 * ref.s / ref.w;
     const g = H.group.clone(); g.scale.setScalar(k);
-    g.position.set(-ref.cx * k, L.top - ref.top * k + ref.dy, (L.front + L.back) / 2 + .004 - ref.cz * k);
+    g.position.set(-ref.cx * k, L.top - ref.top * k + ref.dy, (L.front + L.back) / 2 + .004 + (ref.dz || 0) - ref.cz * k);
     const eyeY = L.eyeL ? L.eyeL.y : L.top - .2, cap = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * .5), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: .8 }));
-    cap.material.userData.tint = true; cap.scale.set(L.half * .82, (L.top - eyeY) * .92, (L.front - L.back) / 2 * .86); cap.position.set(0, eyeY + .018, (L.front + L.back) / 2 - .008); cap.rotation.x = -.3;
+    cap.material.userData.tint = true; cap.scale.set(L.half * .8, (L.top - eyeY) * .88, (L.front - L.back) / 2 * .8); cap.position.set(0, eyeY + .018, (L.front + L.back) / 2 - .008); cap.rotation.x = -.3;
     const wrap = new THREE.Group(); wrap.add(g); wrap.add(cap);
     g.traverse(o => { if (o.isMesh) o.material = o.material.clone(); });
     doll.holder.add(wrap); doll.root.updateMatrixWorld(true); doll.headBone.attach(wrap); hairNow = wrap;
@@ -1158,7 +1158,7 @@ const ACC3D = {
   aviador: { f: "aviador", at: "eyes", size: .15, rot: [0, 0, 0] },
   estrellas: { f: "estrellas", at: "ears", size: .05, split: true },
   caramelo: { f: "caramelo", at: "ears", size: .045 },
-  perlas: { f: "perlas", at: "neck", size: .12, rot: [62, 0, 0] },
+  perlas: { f: "perlas", at: "neck", size: .115, rot: [70, 0, 0] },
   pulsera: { f: "pulsera", at: "wrist", size: .07, rot: [0, 0, 90] }
 };
 let accColor = store.get("moda3d.acccolor", "#ff8fc8");
@@ -1187,11 +1187,12 @@ async function buildAcc3D(id) {
   if (d.at === "hat") place(M3.make(0), [0, L.top + (d.dy || 0), cz], k);
   if (d.at === "crown") place(M3.make(0), [0, L.top - .03, cz + .025], k);
   if (d.at === "back") place(M3.make(0), [0, eyeY + .06, L.back + .015], k);
-  if (d.at === "eyes") place(M3.make(0), [0, eyeY - .006, faceZ - .004], k);
+  if (d.at === "eyes") place(M3.make(0), [0, eyeY - .008, L.head.z + .045], k);
   if (d.at === "ears") [-1, 1].forEach(s => place(M3.make(d.split ? s : 0), [s * .076, eyeY - .085, L.head.z + .012], d.split ? d.size / M3.max * 2 : k));
-  if (d.at === "neck" && L.neck) place(M3.make(0), [0, L.neck.y - .022, L.neck.z + .03], k);
+  if (d.at === "neck" && L.neck) place(M3.make(0), [0, L.neck.y - .03, L.neck.z + .02], k);
   if (d.at === "wrist") { const w = doll.N && doll.vrm.humanoid.getRawBoneNode("leftHand"); if (w) { const p = doll.holder.worldToLocal(w.getWorldPosition(new THREE.Vector3())); place(M3.make(0), [p.x, p.y + .012, p.z], k); g.userData.bone = "leftLowerArm"; } }
   if (d.tint) g.traverse(o => { if (o.isMesh && o.material.userData.tint) o.material.color.set(accColor); });
+  if (id === "aviador") g.traverse(o => { if (o.isMesh && o.material.color && o.material.color.getHSL({}).l > .4) { o.material.color.set("#3a3550"); o.material.transparent = true; o.material.opacity = .55; o.material.depthWrite = false; o.material.metalness = .2; o.material.roughness = .1; } });
   g.userData.bone = g.userData.bone || (d.at === "neck" ? "upperChest" : "head");
   return g;
 }

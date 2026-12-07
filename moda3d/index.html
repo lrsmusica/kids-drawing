@@ -1807,7 +1807,11 @@ function playVoz(text) {
   return true;
 }
 function speakOut(text) {
+  if (VOZ.audio) { VOZ.audio.pause(); VOZ.audio = null; }
+  try { speechSynthesis.cancel(); } catch (e) {}
   if (playVoz(text)) return;
+  // only one voice: when Luisa has no recording of this phrase, stay quiet (the bubble still shows it)
+  if (VOZ.map) { talkFor(Math.min(4000, text.length * 50)); return; }
   if (!("speechSynthesis" in window)) { talkFor(Math.min(4500, text.length * 55)); return; }
   try {
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "es-ES"; u.rate = .95; u.pitch = 1.25;

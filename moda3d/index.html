@@ -1108,6 +1108,16 @@ async function loadHairModel(id) {
   hairCache[id] = { group, top: box.max.y, w: x1 - x0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
   return hairCache[id];
 }
+let caraTex = null; const faceOrig = new Map();
+function faceForHair(bald) {
+  const mats = skinMats.filter(m => /Face_00_SKIN/.test(m.name || "") && !/Outline/.test(m.name || ""));
+  if (bald && !caraTex) { caraTex = new THREE.TextureLoader().load(new URL("cara.png", location.href).href, t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; faceForHair(peinado !== "original"); }); return; }
+  mats.forEach(m => {
+    if (!faceOrig.has(m)) faceOrig.set(m, { map: m.map, shade: m.shadeMultiplyTexture });
+    const o = faceOrig.get(m), t = bald && caraTex && caraTex.image ? caraTex : null;
+    m.map = t || o.map; if ("shadeMultiplyTexture" in m && o.shade) m.shadeMultiplyTexture = t || o.shade;
+  });
+}
 function tintHair() {
   const c = new THREE.Color(peloColor);
   if (hairNow) hairNow.traverse(o => { if (o.isMesh && o.material.userData.tint) o.material.color.copy(c); });
@@ -1123,7 +1133,7 @@ async function applyHair() {
     if (want !== peinado) return;
   }
   if (hairNow) { hairNow.removeFromParent(); hairNow = null; }
-  vrmHairMeshes.forEach(m => m.visible = want === "original");
+  vrmHairMeshes.forEach(m => m.visible = want === "original"); faceForHair(want !== "original");
   if (H) {
     // the Zepeto-made styles share one head, so they share one fit (taken from the braids); the other two have their own
     const L = doll.L, ref = H.top < 1 ? { top: .0025, w: .0026, cx: 0, cz: .0001, s: 1.06, dy: -.012 } : { top: H.top, w: H.w, cx: H.cx, cz: H.cz, s: 1.05, dy: -.02 };

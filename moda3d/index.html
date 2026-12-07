@@ -1153,8 +1153,8 @@ const ACCS = [["pescador", "Sombrero pescador"], ["solflores", "Sombrero de sol"
 const ACC3D = {
   pescador: { f: "bucket", at: "hat", size: .335, rot: [0, 0, 0], dy: -.03, tint: true },
   solflores: { f: "solflores", at: "hat", size: .42, rot: [-8, 0, 0], dy: -.06, tint: true, solid: true },
-  lazo3d: { f: "lazo", at: "back", size: .17, rot: [-90, 180, 0], tint: true },
-  tiara: { f: "tiara", at: "crown", size: .13, rot: [180, 0, 0] },
+  lazo3d: { f: "lazo", at: "back", size: .17, rot: [-112, 180, 0], tint: true },
+  tiara: { f: "tiara", at: "crown", size: .13, rot: [180, 180, 0] },
   aviador: { f: "aviador", at: "eyes", size: .148, rot: [14, 0, 0] },
   estrellas: { f: "estrellas", at: "ears", size: .05, split: true },
   caramelo: { f: "caramelo", at: "ears", size: .045 },
@@ -1186,7 +1186,7 @@ async function buildAcc3D(id) {
   const k = d.size / (d.split ? M3.max * (M3.max / M3.wx) * .5 : M3.max);
   if (d.at === "hat") place(M3.make(0), [0, L.top + (d.dy || 0), cz], k);
   if (d.at === "crown") place(M3.make(0), [0, L.top - .062, cz + .03], k);
-  if (d.at === "back") place(M3.make(0), [0, eyeY + .06, L.back + .015], k);
+  if (d.at === "back") place(M3.make(0), [0, eyeY + .055, L.back + .04], k);
   if (d.at === "eyes") place(M3.make(0), [0, eyeY - .012, L.head.z + .063], k);
   if (d.at === "ears") [-1, 1].forEach(s => place(M3.make(d.split ? s : 0), [s * .076, eyeY - .085, L.head.z + .012], d.split ? d.size / M3.max * 2 : k));
   if (d.at === "neck" && L.neck) place(M3.make(0), [0, L.neck.y - .008, L.neck.z + .012], k);

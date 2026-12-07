@@ -177,7 +177,7 @@ details.real ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; 
   #p-fab .swatches, #p-fab .prints, #p-doll .swatches { display: flex; overflow-x: auto; gap: 8px; padding: 4px 2px; }
   #p-fab .sw, #p-doll .sw { flex: 0 0 40px; height: 40px; }
   #p-fab .pr { flex: 0 0 72px; }
-  #p-doll { bottom: 104px; }
+  #p-doll { bottom: 104px; max-height: 46vh; overflow-y: auto; }
   #p-work { top: auto; bottom: max(14px, env(safe-area-inset-bottom, 0px)); max-height: 30vh; overflow-y: auto; }
   #p-work .say { font-size: 17px; }
   #b-next { bottom: calc(30vh + 26px); }
@@ -1070,6 +1070,67 @@ function fitGarment(build) {
   return out;
 }
 let vrmState = "idle";
+/* Hairstyles: free models by zHairezt (Sketchfab, CC Attribution), tinted and fitted to Malí's head */
+const PEINADOS = [["original", "El mío"], ["trenzas", "Trenzas"], ["colitas", "Dos colitas"], ["colita", "Colita alta"], ["lazo", "Largo con lazo"], ["chongos", "Chongos"], ["monoalto", "Moño alto"], ["monobajo", "Moño bajo"], ["ondulado", "Largo ondulado"], ["capas", "En capas"], ["corto", "Corto ondulado"], ["muylargo", "Muy largo"]];
+const PELO_COLORES = ["#3a2418", "#1d1412", "#6b3f22", "#a0622f", "#d9a35a", "#f0d48a", "#c2306e", "#ff8fc8", "#8b5cf6", "#4fb3e8", "#3fae6a", "#f5f0ea"];
+let peinado = store.get("moda3d.peinado", "original"), peloColor = store.get("moda3d.pelocolor", PELO_COLORES[0]);
+const hairCache = {}; let hairNow = null; const vrmHairMats = [], vrmHairMeshes = [];
+const grayTex = new Map();
+function grayscaleMap(tex) {
+  if (!tex || !tex.image) return tex; if (grayTex.has(tex)) return grayTex.get(tex);
+  const im = tex.image, w = im.width, h = im.height, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const c = cv.getContext("2d"); c.drawImage(im, 0, 0); const d = c.getImageData(0, 0, w, h), a = d.data; let mx = 1;
+  for (let i = 0; i < a.length; i += 4) { const l = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2]; a[i] = l; if (a[i + 3] > 128 && l > mx) mx = l; }
+  const k = 255 / mx; for (let i = 0; i < a.length; i += 4) { const l = Math.min(255, a[i] * k); a[i] = a[i + 1] = a[i + 2] = l; }
+  c.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = tex.flipY; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; grayTex.set(tex, t); return t;
+}
+async function loadHairModel(id) {
+  if (hairCache[id]) return hairCache[id];
+  const g = await new GLTFLoader().loadAsync(new URL("pelos/" + id + ".glb", location.href).href);
+  g.scene.updateMatrixWorld(true);
+  const group = new THREE.Group(), v = new THREE.Vector3(), box = new THREE.Box3(), pts = [];
+  g.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const geo = o.geometry.clone(), pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); if (o.isSkinnedMesh) o.applyBoneTransform(i, v); v.applyMatrix4(o.matrixWorld); pos.setXYZ(i, v.x, v.y, v.z); pts.push(v.x, v.y, v.z); }
+    ["skinIndex", "skinWeight"].forEach(a => geo.deleteAttribute(a)); geo.computeVertexNormals(); geo.computeBoundingBox(); box.union(geo.boundingBox);
+    const om = o.material, tint = !/NoColor/i.test(om.name || "");
+    const m = new THREE.MeshStandardMaterial({ map: tint ? grayscaleMap(om.map) : om.map, color: tint ? "#ffffff" : om.color, roughness: .55, metalness: 0, side: THREE.DoubleSide, alphaTest: .22, transparent: false });
+    m.userData.tint = tint;
+    const mesh = new THREE.Mesh(geo, m); mesh.castShadow = true; group.add(mesh);
+  });
+  // the top band of the hair tells us where the head is
+  const H = box.max.y - box.min.y; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+  for (let i = 0; i < pts.length; i += 3) if (pts[i + 1] > box.max.y - H * .22 * (box.max.y - box.min.y > 3 * (box.max.x - box.min.x) ? .35 : 1)) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); z0 = Math.min(z0, pts[i + 2]); z1 = Math.max(z1, pts[i + 2]); }
+  hairCache[id] = { group, top: box.max.y, w: x1 - x0, cx: (x0 + x1) / 2, cz: (z0 + z1) / 2 };
+  return hairCache[id];
+}
+function tintHair() {
+  const c = new THREE.Color(peloColor);
+  if (hairNow) hairNow.traverse(o => { if (o.isMesh && o.material.userData.tint) o.material.color.copy(c); });
+  vrmHairMats.forEach(m => { if (m.color) m.color.copy(c).lerp(new THREE.Color("#ffffff"), .15); if (m.shadeColorFactor) m.shadeColorFactor.copy(c).multiplyScalar(.6); });
+}
+async function applyHair() {
+  if (!doll.vrm) return;
+  if (hairNow) { hairNow.removeFromParent(); hairNow = null; }
+  vrmHairMeshes.forEach(m => m.visible = peinado === "original");
+  if (peinado !== "original") {
+    const want = peinado; let H;
+    try { H = await loadHairModel(want); } catch (e) { console.warn(e); return; }
+    if (want !== peinado) return;
+    // the Zepeto-made styles share one head, so they share one fit (taken from the braids); the other two have their own
+    const L = doll.L, ref = H.top < 1 ? { top: .0025, w: .0026, cx: 0, cz: .0001, s: 1.06, dy: -.012 } : { top: H.top, w: H.w, cx: H.cx, cz: H.cz, s: 1.05, dy: -.02 };
+    const k = L.half * 2 * .93 * ref.s / ref.w;
+    const g = H.group.clone(); g.scale.setScalar(k);
+    g.position.set(-ref.cx * k, L.top - ref.top * k + ref.dy, (L.front + L.back) / 2 + .004 - ref.cz * k);
+    const eyeY = L.eyeL ? L.eyeL.y : L.top - .2, cap = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI * .5), new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: .8 }));
+    cap.material.userData.tint = true; cap.scale.set(L.half * .82, (L.top - eyeY) * .92, (L.front - L.back) / 2 * .86); cap.position.set(0, eyeY + .018, (L.front + L.back) / 2 - .008); cap.rotation.x = -.3;
+    const wrap = new THREE.Group(); wrap.add(g); wrap.add(cap);
+    g.traverse(o => { if (o.isMesh) o.material = o.material.clone(); });
+    doll.holder.add(wrap); doll.root.updateMatrixWorld(true); doll.headBone.attach(wrap); hairNow = wrap;
+  }
+  tintHair();
+}
 const ACCS = [["mono", "Moño"], ["diadema", "Diadema"], ["corona", "Corona"], ["flor", "Flor"], ["lentes", "Lentes"], ["aretes", "Aretes"], ["collar", "Collar"], ["sombrero", "Sombrero"]];
 let accOn = store.get("moda3d.accesorios", []);
 const accMeshes = {};
@@ -1120,6 +1181,7 @@ async function loadVRMDoll() {
     vrm.expressionManager.setValue("happy", .35); vrm.update(0);
     vrm.scene.traverse(o => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { if (/SKIN/.test(m.name || "")) skinMats.push(m); }); });
     tintSkin(store.get("moda3d.piel", VSKINS[2]));
+    vrm.scene.traverse(o => { if (!o.isMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material]; if (ms.some(m => /HAIR/.test(m.name || ""))) { vrmHairMeshes.push(o); ms.forEach(m => { if (/HAIR/.test(m.name || "")) vrmHairMats.push(m); }); } });
     const R = { root: new THREE.Group(), arms: [], legs: [], eyes: [], lids: [], head: new THREE.Group(), vrm, N };
     R.root.add(holder);
     R.holder = holder; R.headBone = vrm.humanoid.getRawBoneNode("head"); R.neckBone = vrm.humanoid.getRawBoneNode("upperChest") || vrm.humanoid.getRawBoneNode("neck");
@@ -1133,7 +1195,7 @@ async function loadVRMDoll() {
       [], // her VRoid body already wears a top
       fitGarment(sk => { M(lathe(shell(TOR, .009, .9, 1.08), 64), baseMat, sk.root, { scale: [1, 1, .74] }); })
     ];
-    Object.keys(worn).forEach(k => delete worn[k]); dressDoll(false); baseVisibility(); applyAccessories();
+    Object.keys(worn).forEach(k => delete worn[k]); dressDoll(false); baseVisibility(); applyAccessories(); applyHair();
     vrmState = "ready"; sparkle(30);
     if (stage === "muneca") renderDollPanel();
   } catch (e) { console.warn("No se pudo cargar la muñeca VRM", e); vrmState = "failed"; }
@@ -1419,7 +1481,9 @@ $("b-action").addEventListener("click", () => {
 function renderDollPanel() {
   if (doll.vrm) {
     const cur = store.get("moda3d.piel", VSKINS[2]);
-    $("p-doll").innerHTML = `<div class="lbl">Tu muñeca</div><p class="say">¡Esta es Malí! La diseñaste tú en VRoid Studio.</p><div class="lbl">Color de piel</div><div class="swatches" id="d-skin2"></div><div class="lbl">Accesorios</div><div class="chips" id="d-acc"></div><p class="tip" style="margin:0">Gírala con el dedo para verla por todos lados. Su pelo se mueve cuando gira.</p>`;
+    $("p-doll").innerHTML = `<div class="lbl">Tu muñeca</div><p class="say">¡Esta es Malí! La diseñaste tú en VRoid Studio.</p><div class="lbl">Color de piel</div><div class="swatches" id="d-skin2"></div><div class="lbl">Peinado</div><div class="chips" id="d-hair2"></div><div class="lbl">Color de pelo</div><div class="swatches" id="d-haircol"></div><div class="lbl">Accesorios</div><div class="chips" id="d-acc"></div><p class="tip" style="margin:0">Gírala con el dedo para verla por todos lados.</p><p class="tip" style="margin:0;font-size:12px;opacity:.75">Peinados: zHairezt en Sketchfab (CC BY 4.0).</p>`;
+    PEINADOS.forEach(([id, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = n; b.setAttribute("aria-pressed", peinado === id); b.addEventListener("click", () => { peinado = id; store.set("moda3d.peinado", id); applyHair(); renderDollPanel(); sparkle(14, new THREE.Vector3(0, 2.0, 0), .5); say(id === "original" ? "¡Volviste a tu peinado!" : pick(["¡Qué lindo peinado!", "¡Te queda precioso!", "¡Muy a la moda!"]), false); }); $("d-hair2").appendChild(b); });
+    PELO_COLORES.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", "Pelo " + c); b.setAttribute("aria-pressed", c === peloColor); b.addEventListener("click", () => { peloColor = c; store.set("moda3d.pelocolor", c); tintHair(); renderDollPanel(); }); $("d-haircol").appendChild(b); });
     VSKINS.forEach(c => { const b = document.createElement("button"); b.type = "button"; b.className = "sw"; b.style.background = c; b.setAttribute("aria-label", "Piel " + c); b.setAttribute("aria-pressed", c === cur); b.addEventListener("click", () => { store.set("moda3d.piel", c); tintSkin(c); renderDollPanel(); sparkle(12, new THREE.Vector3(0, 1.95, 0), .5); }); $("d-skin2").appendChild(b); });
     ACCS.forEach(([id, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = n; b.setAttribute("aria-pressed", accOn.includes(id)); b.addEventListener("click", () => { accOn = accOn.includes(id) ? accOn.filter(x => x !== id) : accOn.concat(id); store.set("moda3d.accesorios", accOn); applyAccessories(); renderDollPanel(); if (accOn.includes(id)) { sparkle(12, new THREE.Vector3(0, 2.0, 0), .4); say(pick([`¡Qué linda con ${n.toLowerCase()}!`, "¡Te queda precioso!", "¡Muy a la moda!"]), false); } }); $("d-acc").appendChild(b); });
     return; }

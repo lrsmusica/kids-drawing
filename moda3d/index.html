@@ -347,7 +347,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 };
-const pick = a => a[Math.floor(Math.random() * a.length)];
+const pick = a => { if (window.__collect) a.forEach(x => typeof x === "string" && window.__collect.add(x)); return a[Math.floor(Math.random() * a.length)]; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -1078,14 +1078,14 @@ const shiny = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .35, cl
 function buildAcc(id) {
   const L = doll.L, g = new THREE.Group(), t = L.top - .035, cz = (L.front + L.back) / 2, hw = L.half;
   const add = (geo, mat, pos, rot, sc) => { const m = new THREE.Mesh(geo, mat); if (pos) m.position.set(...pos); if (rot) m.rotation.set(...rot); if (sc) m.scale.set(...sc); m.castShadow = true; g.add(m); return m; };
-  if (id === "mono") { const c = shiny("#ff5fa8"); [-1, 1].forEach(s => add(new THREE.SphereGeometry(.035, 20, 14), c, [.07 + s * .035, t - .05, cz - .02], [0, 0, s * .5], [1.2, .7, .45])); add(new THREE.SphereGeometry(.016, 14, 10), c, [.07, t - .05, cz - .01]); g.rotation.z = -.25; }
+  if (id === "mono") { const c = shiny("#ff5fa8"); [-1, 1].forEach(s => add(new THREE.SphereGeometry(.035, 20, 14), c, [.07 + s * .035, t - .05, cz - .02], [0, 0, s * .5], [1.2, .7, .45])); add(new THREE.SphereGeometry(.016, 14, 10), c, [.07, t - .05, cz - .01]); }
   if (id === "diadema") { add(new THREE.TorusGeometry(hw * .9, .006, 10, 48, Math.PI), shiny("#8b5cf6"), [0, t - .1, cz + .01], [-.45, 0, 0], [1, .95, 1]); }
-  if (id === "corona") { const m = gold(); const cr = hw * .62; add(new THREE.CylinderGeometry(cr, cr * 1.08, .03, 32, 1, true), m, [0, t + .03, cz]); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new THREE.ConeGeometry(.009, .03, 8), m, [Math.sin(a) * cr, t + .058, cz + Math.cos(a) * cr]); } g.position.y = 0; add(new THREE.SphereGeometry(.008, 10, 8), shiny("#e5383f"), [0, t + .032, cz + cr * 1.04]); g.rotation.x = -.15; }
-  if (id === "flor") { const c = shiny("#ffffff"), fx = hw * .78, fy = t - .085, fz = cz + .07; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(new THREE.SphereGeometry(.011, 12, 8), c, [fx + Math.cos(a) * .012, fy + Math.sin(a) * .012, fz], null, [1, 1, .45]); } add(new THREE.SphereGeometry(.0075, 12, 8), shiny("#ffd85e"), [fx, fy, fz + .004]); g.rotation.y = .35; }
+  if (id === "corona") { const m = gold(); const cr = hw * .62; add(new THREE.CylinderGeometry(cr, cr * 1.08, .03, 32, 1, true), m, [0, t + .012, cz]); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; add(new THREE.ConeGeometry(.009, .03, 8), m, [Math.sin(a) * cr, t + .04, cz + Math.cos(a) * cr]); } g.position.y = 0; add(new THREE.SphereGeometry(.008, 10, 8), shiny("#e5383f"), [0, t + .014, cz + cr * 1.04]); }
+  if (id === "flor") { const c = shiny("#ffffff"), fx = hw * .78, fy = t - .085, fz = cz + .07; for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; add(new THREE.SphereGeometry(.011, 12, 8), c, [fx + Math.cos(a) * .012, fy + Math.sin(a) * .012, fz], null, [1, 1, .45]); } add(new THREE.SphereGeometry(.0075, 12, 8), shiny("#ffd85e"), [fx, fy, fz + .004]); }
   const eyeY = L.eyeL ? L.eyeL.y - .008 : t - .2, faceZ = L.head.z + .098;
   if (id === "lentes") { const m = shiny("#2d2a3e"); [-1, 1].forEach(s => { add(new THREE.TorusGeometry(.019, .0022, 8, 32), m, [s * .033, eyeY, faceZ]); add(new THREE.CylinderGeometry(.0016, .0016, .085, 6), m, [s * .054, eyeY + .004, faceZ - .042], [Math.PI / 2, 0, 0]); }); add(new THREE.TorusGeometry(.008, .0018, 6, 16, Math.PI), m, [0, eyeY + .004, faceZ + .002]); }
   if (id === "aretes") { [-1, 1].forEach(s => { add(new THREE.SphereGeometry(.0045, 12, 8), gold(), [s * .074, eyeY - .052, L.head.z + .012]); add(new THREE.SphereGeometry(.006, 12, 8), shiny("#ff4fa3"), [s * .075, eyeY - .066, L.head.z + .012]); }); }
-  if (id === "sombrero") { const c = shiny("#f4dcae"); add(new THREE.CylinderGeometry(hw * 1.75, hw * 1.75, .006, 40), c, [0, t - .045, cz]); add(new THREE.CylinderGeometry(hw * .78, hw * .88, .075, 32), c, [0, t - .005, cz]); add(new THREE.CylinderGeometry(hw * .87, hw * .88, .018, 32, 1, true), shiny("#ff6fae"), [0, t - .032, cz]); g.rotation.x = -.12; }
+  if (id === "sombrero") { const c = shiny("#f4dcae"); add(new THREE.CylinderGeometry(hw * 1.75, hw * 1.75, .006, 40), c, [0, t - .045, cz]); add(new THREE.CylinderGeometry(hw * .78, hw * .88, .075, 32), c, [0, t - .005, cz]); add(new THREE.CylinderGeometry(hw * .87, hw * .88, .018, 32, 1, true), shiny("#ff6fae"), [0, t - .032, cz]); }
   if (id === "collar" && L.neck) { const n = L.neck; add(new THREE.TorusGeometry(.042, .0026, 8, 48), gold(), [0, n.y - .022, n.z + .008], [Math.PI / 2 - .55, 0, 0], [1, 1.05, 1]); add(new THREE.SphereGeometry(.0065, 12, 8), shiny("#ff4fa3"), [0, n.y - .052, n.z + .05]); }
   return g;
 }
@@ -1093,7 +1093,7 @@ function applyAccessories() {
   if (!doll.vrm) return;
   ACCS.forEach(([id]) => {
     const want = accOn.includes(id);
-    if (want && !accMeshes[id]) { const g = buildAcc(id); doll.holder.add(g); doll.holder.updateMatrixWorld(true); (id === "collar" ? doll.neckBone : doll.headBone).attach(g); accMeshes[id] = g; }
+    if (want && !accMeshes[id]) { const g = buildAcc(id); doll.holder.add(g); doll.root.updateMatrixWorld(true); (id === "collar" ? doll.neckBone : doll.headBone).attach(g); accMeshes[id] = g; }
     if (!want && accMeshes[id]) { accMeshes[id].removeFromParent(); delete accMeshes[id]; }
   });
 }
@@ -1338,7 +1338,7 @@ function setGroups(name) { room.visible = name === "room"; table.visible = name 
 
 function go(name) {
   stage = name; dragging = false;
-  try { speechSynthesis.cancel(); } catch (e) {}
+  try { speechSynthesis.cancel(); } catch (e) {} if (VOZ.audio) VOZ.audio.pause();
   if (["menu", "vestidor", "muneca", "armario", "lista"].includes(name)) setGroups("room");
   if (name === "menu" && Object.keys(trials).length) { trials = {}; lastTrial = null; dressDoll(false); }
   if (name === "menu") { showPanels(["v-menu"]); setSteps(-1); camGoal = CAMS.room; say(homeMsg()); }
@@ -1792,7 +1792,22 @@ $("st-demo").addEventListener("click", () => {
 const tFace = $("tutor-face"), tBubble = $("tutor-bubble"), tText = $("tutor-text");
 const tutor = { last: "", hideT: 0, talkT: 0 };
 function talkFor(ms) { tFace.classList.add("talking"); clearTimeout(tutor.talkT); tutor.talkT = setTimeout(() => tFace.classList.remove("talking"), ms); }
+/* Luisa's recorded voice (ElevenLabs), with the device voice as a fallback */
+const VOZ = { map: null, audio: null };
+fetch(new URL("voz/voz.json", location.href).href).then(r => r.ok ? r.json() : null).then(m => { VOZ.map = m; }).catch(() => {});
+function vozKey(t) { let h = 2166136261; const s = t.normalize("NFC").trim(); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
+function playVoz(text) {
+  const f = VOZ.map && VOZ.map[vozKey(text)]; if (!f) return false;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  if (VOZ.audio) VOZ.audio.pause();
+  const a = new Audio(new URL("voz/" + f, location.href).href); VOZ.audio = a;
+  a.onplay = () => { clearTimeout(tutor.talkT); tFace.classList.add("talking"); };
+  a.onended = a.onerror = a.onpause = () => tFace.classList.remove("talking");
+  a.play().catch(() => tFace.classList.remove("talking"));
+  return true;
+}
 function speakOut(text) {
+  if (playVoz(text)) return;
   if (!("speechSynthesis" in window)) { talkFor(Math.min(4500, text.length * 55)); return; }
   try {
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "es-ES"; u.rate = .95; u.pitch = 1.25;
@@ -1802,6 +1817,7 @@ function speakOut(text) {
   } catch (e) { talkFor(3000); }
 }
 function say(text, speakIt) {
+  if (window.__collect) window.__collect.add(text);
   tutor.last = text; tText.textContent = text; tBubble.hidden = false;
   tBubble.classList.remove("pop"); void tBubble.offsetWidth; tBubble.classList.add("pop");
   clearTimeout(tutor.hideT); tutor.hideT = setTimeout(() => { tBubble.hidden = true; }, Math.max(10000, text.length * 95));
@@ -1813,7 +1829,7 @@ function homeMsg() {
 }
 tFace.addEventListener("click", () => { if (tBubble.hidden && tutor.last) say(tutor.last, true); else speakOut(tutor.last); });
 $("tutor-say").addEventListener("click", () => speakOut(tutor.last));
-$("tutor-hide").addEventListener("click", () => { tBubble.hidden = true; try { speechSynthesis.cancel(); } catch (e) {} tFace.classList.remove("talking"); });
+$("tutor-hide").addEventListener("click", () => { tBubble.hidden = true; try { speechSynthesis.cancel(); } catch (e) {} if (VOZ.audio) VOZ.audio.pause(); tFace.classList.remove("talking"); });
 $("autovoz").checked = store.get("moda3d.voz", false);
 $("autovoz").addEventListener("change", e => { store.set("moda3d.voz", e.target.checked); if (e.target.checked) speakOut(tutor.last); });
 let toastT = 0;
@@ -1832,7 +1848,7 @@ function confetti() {
 updateStars();
 go("menu");
 requestAnimationFrame(loop);
-window.__app = { get vrmState() { return vrmState; }, get BODY() { return BODY; }, go, startJob, finishPiece() { const p = work.pieces[work.idx]; work.k = p.cps.length - 1; drawOverlay(); pieceDone(); }, lastSeam() { sew.si = sew.seams.length - 1; sew.d = 0; seamIntro(); }, get work() { return work; }, get sew() { return sew; }, get st() { return st; }, get trials() { return trials; } };
+window.__app = { skipSeam() { if (sew.done) return; const sm = sew.seams[sew.si]; sew.cur = sm.pts[0].slice(); sew.d = Math.max(sew.d, .001); sew.d = sm.len - .001; sew.pressing = true; }, ids: Object.keys(G3), finishSt() { st.k = st.seq.length - 1; stitchStep(); },  get vrmState() { return vrmState; }, get BODY() { return BODY; }, go, startJob, finishPiece() { const p = work.pieces[work.idx]; work.k = p.cps.length - 1; drawOverlay(); pieceDone(); }, lastSeam() { sew.si = sew.seams.length - 1; sew.d = 0; seamIntro(); }, get work() { return work; }, get sew() { return sew; }, get st() { return st; }, get trials() { return trials; } };
 
 </script>
 </body>

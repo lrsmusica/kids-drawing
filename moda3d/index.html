@@ -1078,15 +1078,18 @@ const hairCache = {}; let hairNow = null; const vrmHairMats = [], vrmHairMeshes 
 const grayTex = new Map();
 function grayscaleMap(tex) {
   if (!tex || !tex.image) return tex; if (grayTex.has(tex)) return grayTex.get(tex);
+  try {
   const im = tex.image, w = im.width, h = im.height, cv = document.createElement("canvas"); cv.width = w; cv.height = h;
   const c = cv.getContext("2d"); c.drawImage(im, 0, 0); const d = c.getImageData(0, 0, w, h), a = d.data; let mx = 1;
   for (let i = 0; i < a.length; i += 4) { const l = .3 * a[i] + .59 * a[i + 1] + .11 * a[i + 2]; a[i] = l; if (a[i + 3] > 128 && l > mx) mx = l; }
   const k = 255 / mx; for (let i = 0; i < a.length; i += 4) { const l = Math.min(255, a[i] * k); a[i] = a[i + 1] = a[i + 2] = l; }
   c.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.flipY = tex.flipY; t.wrapS = tex.wrapS; t.wrapT = tex.wrapT; grayTex.set(tex, t); return t;
+  } catch (e) { console.warn("gris", e); return tex; }
 }
 async function loadHairModel(id) {
   if (hairCache[id]) return hairCache[id];
-  const g = await new GLTFLoader().loadAsync(new URL("pelos/" + id + ".glb", location.href).href);
+  let g = null;
+  for (const f of ["pelos/" + id + ".glb", "pelos/" + id + "-glb.wasm"]) { try { g = await new GLTFLoader().loadAsync(new URL(f, location.href).href); break; } catch (e) { if (f.endsWith(".wasm")) throw e; } }
   g.scene.updateMatrixWorld(true);
   const group = new THREE.Group(), v = new THREE.Vector3(), box = new THREE.Box3(), pts = [];
   g.scene.traverse(o => {
@@ -1112,12 +1115,16 @@ function tintHair() {
 }
 async function applyHair() {
   if (!doll.vrm) return;
-  if (hairNow) { hairNow.removeFromParent(); hairNow = null; }
-  vrmHairMeshes.forEach(m => m.visible = peinado === "original");
-  if (peinado !== "original") {
-    const want = peinado; let H;
-    try { H = await loadHairModel(want); } catch (e) { console.warn(e); return; }
+  const want = peinado; let H = null;
+  if (want !== "original") {
+    toast("Cargando peinado…");
+    try { H = await loadHairModel(want); } catch (e) { console.warn(e); toast("No pude cargar ese peinado. Revisa el internet e inténtalo otra vez."); return; }
+    $("toast").hidden = true;
     if (want !== peinado) return;
+  }
+  if (hairNow) { hairNow.removeFromParent(); hairNow = null; }
+  vrmHairMeshes.forEach(m => m.visible = want === "original");
+  if (H) {
     // the Zepeto-made styles share one head, so they share one fit (taken from the braids); the other two have their own
     const L = doll.L, ref = H.top < 1 ? { top: .0025, w: .0026, cx: 0, cz: .0001, s: 1.06, dy: -.012 } : { top: H.top, w: H.w, cx: H.cx, cz: H.cz, s: 1.05, dy: -.02 };
     const k = L.half * 2 * .93 * ref.s / ref.w;
